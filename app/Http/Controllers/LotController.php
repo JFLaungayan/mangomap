@@ -57,12 +57,12 @@ public function store(Request $request)
     ], 201);
 }
 
-public function update(Request $request)
+public function update(Request $request, Lot $lot)
 {
     $validated = $request->validate([
         'lot_tag' => 'required|string|max:30',
         'lot_name' => 'required|string|max:255',
-        'description' => 'nullable|string|max:255',
+        'description' => 'nullable|string|max:500',
         'status' => 'required|in:Active,Inactive',
 
         'coordinates' => 'required|array|min:3',

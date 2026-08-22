@@ -407,3 +407,78 @@ html.dark-mode .lot-details-body .form-select option {
 
     min-height: 42px;
 }
+
+.viewpoint-map-pin {
+    background: transparent !important;
+    border: none !important;
+}
+
+.viewpoint-pin {
+    width: 36px;
+    height: 36px;
+
+    background: #9c4dcc;
+    border: 3px solid #ffffff;
+    border-radius: 50% 50% 50% 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    transform: rotate(-45deg);
+
+    box-shadow:
+        0 2px 5px rgba(0, 0, 0, 0.45);
+
+    cursor: pointer;
+}
+
+.viewpoint-pin .material-icons {
+    color: #ffffff;
+    font-size: 19px;
+
+    /* Counter the pin rotation */
+    transform: rotate(45deg);
+}
+
+.viewpoint-panorama-modal {
+    position: absolute;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: auto;
+    background: rgba(0, 0, 0, 0.65);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 30px;
+}
+
+.viewpoint-panorama-container {
+    width: min(1100px, 95%);
+    height: min(700px, 90%);
+
+    background: var(--bs-body-bg);
+    border-radius: 12px;
+
+    overflow: hidden;
+
+    display: flex;
+    flex-direction: column;
+}
+
+.viewpoint-panorama-header {
+    padding: 14px 18px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    border-bottom: 1px solid var(--bs-border-color);
+}
+
+.viewpoint-panorama {
+    flex: 1;
+    min-height: 0;
+}

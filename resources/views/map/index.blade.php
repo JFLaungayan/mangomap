@@ -230,11 +230,6 @@
                         landscape
                     </span>
 
-                    <h5
-                        id="view-lot-tag"
-                        class="mb-0 fw-bold"
-                    ></h5>
-
                 </div>
 
                 <small class="text-muted">
@@ -370,6 +365,43 @@
 
 </div>
 
+</div>
+
+<div
+    id="viewpoint-panorama-modal"
+    class="viewpoint-panorama-modal"
+    style="display: none;"
+>
+    <div class="viewpoint-panorama-container">
+
+        <div class="viewpoint-panorama-header">
+            <div>
+                <h5 class="mb-0 fw-bold">
+                    360 View
+                </h5>
+
+                <small class="text-muted">
+                    Drag to look around
+                </small>
+            </div>
+
+            <button
+                type="button"
+                id="close-viewpoint-panorama"
+                class="btn btn-light"
+            >
+                <span class="material-icons">
+                    close
+                </span>
+            </button>
+        </div>
+
+        <div
+            id="viewpoint-panorama"
+            class="viewpoint-panorama"
+        ></div>
+
+    </div>
 </div>
 
 

@@ -12,8 +12,8 @@ class Lot extends Model
         'lot_tag',
         'lot_name',
         'description',
-        'coordinates',
         'status',
+        'coordinates',
     ];
 
     protected $casts = [

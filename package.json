@@ -20,6 +20,7 @@
         "@turf/turf": "^7.4.0",
         "leaflet": "^1.9.4",
         "leaflet-draw": "^1.0.4",
+        "pannellum": "^2.5.7",
         "sweetalert2": "^11.26.25"
     }
 }
