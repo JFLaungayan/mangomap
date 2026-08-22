@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon.ico') }}">
+    <script>
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.documentElement.classList.add('dark-mode');
+        }
+    </script>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('style')
+    <title>@yield('title', 'MangoMap')</title>
+</head>
+<body class="@yield('bodyClass')">
+
+    <aside id="sidebar">
+
+        <div class="sidebar-header">
+
+            <button id="sidebar-toggle">
+                <span class="material-icons">menu</span>
+            </button>
+
+            <span class="logo-text">
+                MangoMap
+            </span> 
+
+            <button id="sidebar-close">
+                <span class="material-icons">chevron_left</span>
+            </button>
+
+        </div>
+
+        <nav class="sidebar-menu">
+            <!-- -->
+            <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                <span class="material-icons">dashboard</span>
+                <span class="menu-text show-expanded">Dashboard</span>
+            </a>
+
+            <a href="{{ route('map.index') }}" class="{{ request()->routeIs('map.*') ? 'active' : '' }}">
+                <span class="material-icons">map</span>
+                <span class="menu-text show-expanded">Map</span>
+            </a>
+
+            <a href="#">
+                <span class="material-icons">park</span>
+                <span class="menu-text show-expanded">Lots</span>
+            </a>
+
+            <a href="#">
+                <span class="material-icons">event</span>
+                <span class="menu-text show-expanded">Activities</span>
+            </a>
+
+            <a href="{{ route('users.index')}}" class="{{ request()->routeIs('users.*') ? 'active' : '' }}">
+                <span class="material-icons">group</span>
+                <span class="menu-text show-expanded">Users</span>
+            </a>
+
+            <a href="{{ route('profile')}}" class="{{ request()->routeIs('profile', 'password.change') ? 'active' : '' }}">
+                <span class="material-icons">person</span>
+                <span class="menu-text show-expanded">Profile</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+
+                <button class="sidebar-menu-item logout-btn">
+
+                    <span class="material-icons">logout</span>
+
+                    <span class="menu-text show-expanded">
+                        Logout
+                    </span>
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </aside>
+
+    <main>
+
+        @yield('content')
+
+    </main>
+    <script>
+        window.usersIndexUrl = "{{ route('users.index') }}";
+        window.successMessage = @json(session('success'));
+
+        window.temporaryPassword = @json(session('temporary_password'));
+
+        window.temporaryPasswordUsername =
+            @json(session('temporary_password_username'));
+
+        window.temporaryPasswordEmail =
+            @json(session('temporary_password_email'));
+    </script>
+@stack('scripts')
+</body>
+</html>

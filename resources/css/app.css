@@ -1,0 +1,412 @@
+@import 'bootstrap/dist/css/bootstrap.min.css';
+@import './map.css';
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #2e7d32;
+    box-shadow: 0 0 0 0.25rem rgba(46, 125, 50, 0.15);
+}
+
+html,
+body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+}
+
+body {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body.swal2-height-auto {
+    height: 100vh !important;
+}
+
+main {
+    flex: 1;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 0;
+    background: #F5F7FA;
+}
+
+.table th:last-child,
+.table td:last-child {
+    width: 1%;
+    white-space: nowrap;
+}
+
+/* =========================
+   DARK MODE
+   ========================= */
+
+html.dark-mode body {
+    background: #252525;
+}
+
+html.dark-mode main {
+    background: #252525;
+    color: #f5f5f5;
+}
+
+html.dark-mode .card {
+    background: #303030;
+    color: #f5f5f5;
+}
+
+html.dark-mode .text-muted {
+    color: #bdbdbd !important;
+}
+
+html.dark-mode .form-control,
+html.dark-mode .form-select {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #f5f5f5;
+}
+
+html.dark-mode .form-control::placeholder {
+    color: #aaa;
+}
+
+html.dark-mode .table {
+    color: #f5f5f5;
+}
+
+html.dark-mode .table > :not(caption) > * > * {
+    background-color: #303030;
+    color: #f5f5f5;
+    border-color: #505050;
+}
+
+/* =========================
+   SIDEBAR
+   ========================= */
+
+#sidebar {
+    width: 72px;
+    height: 100vh;
+    flex-shrink: 0;
+
+    background: #0E5C17;
+    color: white;
+
+    display: flex;
+    flex-direction: column;
+
+    overflow: hidden;
+}
+
+
+#sidebar.expanded {
+    width: 250px;
+}
+
+
+/* =========================
+   SHOW / HIDE
+   ========================= */
+
+.show-expanded {
+    display: none;
+}
+
+#sidebar.expanded .show-expanded {
+    display: block;
+}
+
+.collapsed-only {
+    display: block;
+}
+
+#sidebar.expanded .collapsed-only {
+    display: none;
+}
+
+
+/* =========================
+   HEADER
+   ========================= */
+
+.sidebar-header {
+    height: 72px;
+
+    display: flex;
+    align-items: center;
+
+    padding: 0 12px;
+
+    border-bottom: 1px solid rgba(255,255,255,.15);
+
+    flex-shrink: 0;
+}
+
+#sidebar.expanded .sidebar-header {
+    justify-content: flex-start;
+}
+
+.sidebar-header button {
+    background: none;
+    border: none;
+
+    color: white;
+
+    cursor: pointer;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+}
+
+#sidebar-toggle {
+    width: 48px;
+    height: 48px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: none;
+    border: none;
+
+    color: white;
+    cursor: pointer;
+}
+
+#sidebar.expanded #sidebar-toggle {
+    display: none;
+}
+
+
+/* =========================
+   LOGO TEXT
+   ========================= */
+
+.logo-text {
+    display: none;
+
+    margin-left: 10px;
+
+    font-size: 20px;
+    font-weight: bold;
+
+    white-space: nowrap;
+}
+
+#sidebar.expanded .logo-text {
+    display: block;
+}
+
+
+/* =========================
+   CLOSE BUTTON
+   ========================= */
+
+#sidebar-close {
+    margin-left: auto;
+
+    width: 40px;
+    height: 40px;
+
+    display: none;
+
+    align-items: center;
+    justify-content: center;
+
+    background: none;
+    border: none;
+
+    color: white;
+
+    cursor: pointer;
+
+    opacity: 0;
+    pointer-events: none;
+
+    transition: opacity .15s ease;
+}
+
+#sidebar.expanded #sidebar-close {
+    display: flex;
+
+    width: 40px;
+    height: 40px;
+
+    align-items: center;
+    justify-content: center;
+
+    margin-left: auto;
+
+    background: none;
+    border: none;
+
+    color: white;
+    cursor: pointer;
+
+    opacity: 1;
+    pointer-events: auto;
+}
+
+
+/* =========================
+   MENU
+   ========================= */
+
+.sidebar-menu {
+    flex: 1;
+
+    display: flex;
+    flex-direction: column;
+
+    padding-top: 20px;
+}
+
+.sidebar-menu a {
+    display: flex;
+    align-items: center;
+
+    height: 52px;
+
+    color: white;
+    text-decoration: none;
+
+    border-radius: 10px;
+
+    margin: 4px 8px;
+
+    padding: 0 14px;
+
+    transition: background .2s ease;
+}
+
+#sidebar.expanded .sidebar-menu a {
+    justify-content: flex-start;
+    gap: 20px;
+}
+
+.sidebar-menu a:hover {
+    background: rgba(255,255,255,.12);
+}
+
+.sidebar-menu a.active {
+    background: #2E7D32;
+}
+
+
+/* =========================
+   SIDEBAR FOOTER
+   ========================= */
+
+.sidebar-footer {
+    border-top: 1px solid rgba(255,255,255,.15);
+}
+
+.sidebar-footer form {
+    width: 100%;
+}
+
+
+/* =========================
+   LOGOUT
+   ========================= */
+
+/*
+   EXACT SAME BOX/ALIGNMENT AS
+   .sidebar-menu a
+*/
+
+.logout-btn {
+    display: flex;
+    align-items: center;
+
+    height: 52px;
+
+    color: white;
+
+    border: none;
+    background: none;
+
+    border-radius: 10px;
+
+    margin: 4px 8px;
+
+    padding: 0 14px;
+
+    width: calc(100% - 16px);
+
+    cursor: pointer;
+
+    transition: background .2s ease;
+}
+
+/*
+   SAME HOVER EFFECT AS MENU
+*/
+
+.logout-btn:hover {
+    background: #B71C1C;
+}
+
+/*
+   SAME EXPANDED ALIGNMENT AS MENU
+*/
+
+#sidebar.expanded .logout-btn {
+    justify-content: flex-start;
+    gap: 20px;
+}
+
+
+/* =========================
+   MATERIAL ICONS
+   ========================= */
+
+.material-icons {
+    font-size: 26px;
+
+    width: 26px;
+    min-width: 26px;
+
+    text-align: center;
+}
+
+#sidebar {
+    width: 72px;
+    background: #0E5C17;
+    color: white;
+
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+
+    transition: width .25s ease;
+
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.sidebar-menu a,
+.logout-btn {
+    font: inherit;
+}
+
+/* =========================
+   DELETE BUTTON COLOR
+   ========================= */
+
+.btn-danger {
+    color: #000 !important;
+}
+
+.btn-danger .material-icons {
+    color: #000 !important;
+}
+
+body.map-page main {
+    padding: 0;
+}

@@ -1,0 +1,68 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController; //similar to require_once etc.
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\MapController;
+use App\Http\Controllers\LotController;
+/*
+     
+*/
+Route::get('/', function () {
+     return redirect()->route('login');
+});
+
+Route::middleware('guest')->group(function (){
+     Route::get('/login', [AuthController::class, 'showLogin' ])
+          ->name('login');
+     Route::post('/login', [AuthController::class, 'login' ]);
+});
+
+
+Route::middleware('auth')->group(function(){
+     Route::post('/logout', [AuthController::class, 'logout'])
+          ->name('logout');
+
+     Route::get('/dashboard', [DashboardController::class, 'index'])
+          ->name('dashboard');
+
+     Route::get('/change-password', [AuthController::class, 'showChangePassword'])
+          ->name('password.change');
+     Route::post('/change-password', [AuthController::class, 'changePassword'])
+          ->name('password.update');
+     Route::get('/profile', [ProfileController::class, 'index'])
+          ->name('profile');
+     Route::put('/profile', [ProfileController::class, 'update'])
+          ->name('profile.update');
+     Route::get('/map', [MapController::class, 'index'])
+          ->name('map.index');
+     Route::get('/create', [MapController::class, 'create'])
+          ->name('map.create-lot');
+     Route::post('/lots', [LotController::class, 'store'])
+          ->name('lots.store');
+     Route::get('/map/lots', [LotController::class, 'mapLots'])
+          ->name('map.lots');
+     Route::put('/map/lots/{lot}', [LotController::class, 'update'])
+          ->name('lots.update');
+     
+     Route::middleware('admin')->group(function(){
+          Route::get('/users/create', [UserController::class, 'create'])
+               ->name('users.create');
+          Route::post('/users', [UserController::class, 'store'])
+               ->name('users.store');
+          Route::get('/users', [UserController::class, 'index'])
+               ->name('users.index');
+          Route::post('/users/{user}/reset-password', [AuthController::class, 'resetPassword'])
+               ->name('users.reset-password');
+          Route::get('/users/{user}/edit', [UserController::class, 'edit'])
+               ->name('users.edit');
+          Route::put('/users/{user}', [UserController::class, 'update'])
+               ->name('users.update');
+          Route::delete('/users/{user}', [UserController::class, 'delete'])
+               ->name('users.delete');
+     });
+});
+
+
