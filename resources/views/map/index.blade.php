@@ -460,6 +460,15 @@
 
         <button
             type="button"
+            id="undo-lot-point-button"
+            class="btn btn-secondary"
+            style="display: none;"
+        >
+            Undo
+        </button>
+
+        <button
+            type="button"
             id="confirm-lot-button"
             class="btn btn-success"
             style="display: none;"
