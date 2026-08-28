@@ -62,6 +62,8 @@ Route::middleware('auth')->group(function(){
                ->name('users.update');
           Route::delete('/users/{user}', [UserController::class, 'delete'])
                ->name('users.delete');
+          Route::delete('/map/lots/{lot}', [MapController::class, 'destroy'])
+               ->name('map.lots.destroy');
      });
 });
 

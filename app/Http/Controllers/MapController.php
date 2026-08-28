@@ -13,8 +13,16 @@ class MapController extends Controller
         return view('map.index', compact('lots'));
     }
 
-    public function create()
+    public function destroy(Lot $lot)
     {
-        
+        if (auth()->user()->role !== 'Admin') {
+            abort(403);
+        }
+
+        $lot->delete();
+
+        return response()->json([
+            'message' => 'Lot deleted successfully.'
+        ]);
     }
 }

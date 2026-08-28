@@ -8,6 +8,8 @@ import { setupViewpoints } from './map/viewpoints';
 import { setupLotDisplay } from './map/lot-display';
 import { setupLotEditing } from './map/lot-editing';
 import { setupLotCreation } from './map/lot-creation';
+import { setupLotCoordinateEntry } from './map/lot-coordinate-entry';
+import { setupLotSearch } from './map/lot-search';
 
 const mapElement = document.getElementById('map');
 
@@ -272,6 +274,31 @@ const selectLot = async (lotObject) => {
             'save-lot'
         );
 
+const coordinatePanel =
+    document.getElementById(
+        'lot-coordinate-panel'
+    );
+
+const coordinateList =
+    document.getElementById(
+        'lot-coordinate-list'
+    );
+
+const addCoordinateRowButton =
+    document.getElementById(
+        'add-coordinate-row'
+    );
+
+const cancelCoordinateEntryButton =
+    document.getElementById(
+        'cancel-coordinate-entry'
+    );
+
+const confirmCoordinateEntryButton =
+    document.getElementById(
+        'confirm-coordinate-entry'
+    );
+
 // =========================
 // LOT DETAILS PANEL
 // =========================
@@ -283,7 +310,10 @@ const lotDetailsPanel =
 
 const closeLotDetailsButton = document.getElementById('close-lot-details');
 const editLotDetailsButton = document.getElementById('edit-lot-details');
-
+const deleteLotButton =
+    document.getElementById(
+        'delete-lot'
+    );
 
 const {openViewpointPanorama} = setupPanorama();
 const {
@@ -310,7 +340,7 @@ const {
     deselectLot,
     showLotDetails,
     setLotDetailsEditing,
-
+    
     elements: {
         viewLotDetailsPanel,
         viewLotTag,
@@ -323,12 +353,22 @@ const {
     map,
     existingLots,
     existingLotItems,
-
+    
     onLotClick: lotObject => {
         selectLot(
             lotObject
         );
     }
+});
+
+// =========================
+// LOT SEARCH
+// =========================
+
+setupLotSearch({
+    map,
+    existingLots,
+    selectLot
 });
 
 // =========================
@@ -364,14 +404,45 @@ setupLotEditing({
     enableVertexSnapping,
     overlapsExistingLot,
 
+elements: {
+    viewLotDetailsPanel,
+    viewLotTag,
+    viewLotName,
+    viewLotDescription,
+    viewLotStatus,
+    closeLotDetailsButton,
+    editLotDetailsButton,
+    deleteLotButton
+}
+});
+
+// =========================
+// LOT COORDINATE ENTRY
+// =========================
+
+const {
+    open: openCoordinateEntry
+} = setupLotCoordinateEntry({
+    map,
+    drawnItems,
+
+    setNewLotPolygon: value => {
+        newLotPolygon = value;
+    },
+
+    overlapsExistingLot,
+    enableVertexSnapping,
+
+    showExistingLotBorders,
+    hideExistingLotBorders,
+
     elements: {
-        viewLotDetailsPanel,
-        viewLotTag,
-        viewLotName,
-        viewLotDescription,
-        viewLotStatus,
-        closeLotDetailsButton,
-        editLotDetailsButton
+        coordinatePanel,
+        coordinateList,
+        addCoordinateRowButton,
+        cancelCoordinateEntryButton,
+        confirmCoordinateEntryButton,
+        lotDetailsPanel
     }
 });
 
@@ -379,7 +450,9 @@ setupLotEditing({
 // LOT CREATION
 // =========================
 
-setupLotCreation({
+    const {
+        startLotDrawing
+    } = setupLotCreation({
     map,
     drawnItems,
 
@@ -429,6 +502,114 @@ setupLotCreation({
         lotDetailsPanel
     }
 });
+
+
+// =========================
+// CREATE LOT METHOD
+// =========================
+
+createLotButton?.addEventListener(
+    'click',
+    async () => {
+
+        const result =
+            await Swal.fire({
+
+                title: 'Create Lot',
+
+                text:
+                    'Choose how you want to define the lot boundary.',
+
+                showCancelButton: true,
+                showDenyButton: true,
+
+                confirmButtonText:
+                    'Draw Lot',
+
+                denyButtonText:
+                    'Enter Coordinates',
+
+                cancelButtonText:
+                    'Cancel',
+
+                confirmButtonColor:
+                    '#198754',
+
+                denyButtonColor:
+                    '#0d6efd',
+
+                cancelButtonColor:
+                    '#6c757d',
+
+                customClass: {
+                    actions:
+                        'create-lot-actions',
+
+                    confirmButton:
+                        'create-lot-action-button',
+
+                    denyButton:
+                        'create-lot-action-button',
+
+                    cancelButton:
+                        'create-lot-action-button'
+                },
+
+                didOpen: () => {
+
+                    const addHelpButton = (
+                        button,
+                        message
+                    ) => {
+
+                        const helpButton =
+                            document.createElement(
+                                'span'
+                            );
+
+                        helpButton.className =
+                            'create-lot-help';
+
+                        helpButton.textContent =
+                            '?';
+
+                        helpButton.title =
+                            message;
+
+                        button.appendChild(
+                            helpButton
+                        );
+                    };
+
+                    addHelpButton(
+                        Swal.getConfirmButton(),
+                        'Draw the lot boundary manually by placing points on the map.'
+                    );
+
+                    addHelpButton(
+                        Swal.getDenyButton(),
+                        'Create the lot boundary by entering latitude and longitude coordinates.'
+                    );
+
+                }
+            });
+
+        if (result.isConfirmed) {
+
+            startLotDrawing();
+
+            return;
+        }
+
+        if (result.isDenied) {
+
+            openCoordinateEntry();
+
+        }
+
+    }
+);
+
 
 if (lotDetailsPanel) {
 

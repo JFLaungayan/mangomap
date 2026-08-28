@@ -102,82 +102,78 @@ export const setupLotCreation = ({
 
     };
 
-    // =========================
-    // CREATE LOT
-    // =========================
+// =========================
+// START LOT DRAWING
+// =========================
 
-    createLotButton?.addEventListener(
-        'click',
-        () => {
+const startLotDrawing = () => {
 
-            showExistingLotBorders();
+    showExistingLotBorders();
 
-            setNewLotPolygon(
-                null
-            );
-
-            setCurrentDrawSnapPoint(
-                null
-            );
-
-            createLotButton.style.display =
-                'none';
-
-            cancelLotButton.style.display =
-                'block';
-
-            confirmLotButton.style.display =
-                'block';
-
-            undoLotPointButton.style.display =
-                'block';
-
-            const drawPolygon =
-                new L.Draw.Polyline(
-                    map,
-                    {
-                        allowIntersection:
-                            false,
-
-                        shapeOptions: {
-                            color:
-                                '#3388ff',
-
-                            weight:
-                                3
-                        }
-                    }
-                );
-
-            const originalAddVertex =
-                drawPolygon
-                    .addVertex
-                    .bind(
-                        drawPolygon
-                    );
-
-            drawPolygon.addVertex =
-                latlng => {
-
-                    const currentDrawSnapPoint =
-                        getCurrentDrawSnapPoint();
-
-                    originalAddVertex(
-                        currentDrawSnapPoint ||
-                        latlng
-                    );
-
-                };
-
-            setDrawPolygon(
-                drawPolygon
-            );
-
-            drawPolygon.enable();
-
-        }
+    setNewLotPolygon(
+        null
     );
 
+    setCurrentDrawSnapPoint(
+        null
+    );
+
+    createLotButton.style.display =
+        'none';
+
+    cancelLotButton.style.display =
+        'block';
+
+    confirmLotButton.style.display =
+        'block';
+
+    undoLotPointButton.style.display =
+        'block';
+
+    const drawPolygon =
+        new L.Draw.Polyline(
+            map,
+            {
+                allowIntersection:
+                    false,
+
+                shapeOptions: {
+                    color:
+                        '#3388ff',
+
+                    weight:
+                        3
+                }
+            }
+        );
+
+    const originalAddVertex =
+        drawPolygon
+            .addVertex
+            .bind(
+                drawPolygon
+            );
+
+    drawPolygon.addVertex =
+        latlng => {
+
+            const currentDrawSnapPoint =
+                getCurrentDrawSnapPoint();
+
+            originalAddVertex(
+                currentDrawSnapPoint ||
+                latlng
+            );
+
+        };
+
+    setDrawPolygon(
+        drawPolygon
+    );
+
+    drawPolygon.enable();
+
+};
     // =========================
     // UNDO LAST LOT POINT
     // =========================
@@ -632,7 +628,8 @@ export const setupLotCreation = ({
     );
 
     return {
-        resetLotCreation
-    };
+    resetLotCreation,
+    startLotDrawing
+};
 
 };

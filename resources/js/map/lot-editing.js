@@ -19,15 +19,16 @@ export const setupLotEditing = ({
     enableVertexSnapping,
     overlapsExistingLot,
 
-    elements: {
-        viewLotDetailsPanel,
-        viewLotTag,
-        viewLotName,
-        viewLotDescription,
-        viewLotStatus,
-        closeLotDetailsButton,
-        editLotDetailsButton
-    }
+elements: {
+    viewLotDetailsPanel,
+    viewLotTag,
+    viewLotName,
+    viewLotDescription,
+    viewLotStatus,
+    closeLotDetailsButton,
+    editLotDetailsButton,
+    deleteLotButton
+}
 }) => {
 
     // =========================
@@ -433,4 +434,149 @@ export const setupLotEditing = ({
         }
     );
 
+    // =========================
+// DELETE LOT
+// =========================
+
+deleteLotButton?.addEventListener(
+    'click',
+    async () => {
+
+        const selectedLot =
+            getSelectedLot();
+
+        if (!selectedLot) {
+            return;
+        }
+
+        const lotTag =
+            selectedLot.lot.lot_tag;
+
+        const result =
+            await Swal.fire({
+                icon: 'warning',
+
+                title: 'Delete Lot?',
+
+                html: `
+                    <div>
+                        You are about to delete:
+                        <b>${lotTag}</b>
+                    </div>
+
+                    <p class="mt-3 mb-0 text-danger fw-bold">
+                        This action cannot be undone.
+                    </p>
+                `,
+
+                showCancelButton: true,
+
+                confirmButtonText:
+                    'Delete Lot',
+
+                cancelButtonText:
+                    'Cancel',
+
+                confirmButtonColor:
+                    '#dc3545',
+
+                cancelButtonColor:
+                    '#6c757d',
+
+                reverseButtons: true,
+
+                preConfirm: async () => {
+
+                    const response =
+                        await fetch(
+                            `/map/lots/${selectedLot.id}`,
+                            {
+                                method:
+                                    'DELETE',
+
+                                headers: {
+                                    'X-CSRF-TOKEN':
+                                        document
+                                            .querySelector(
+                                                'meta[name="csrf-token"]'
+                                            )
+                                            .getAttribute(
+                                                'content'
+                                            ),
+
+                                    'Accept':
+                                        'application/json',
+
+                                    'X-Requested-With':
+                                        'XMLHttpRequest'
+                                }
+                            }
+                        );
+
+                    if (!response.ok) {
+
+                        Swal.showValidationMessage(
+                            'The lot could not be deleted.'
+                        );
+
+                        return false;
+                    }
+
+                    return response.json();
+                }
+            });
+
+        if (!result.isConfirmed) {
+            return;
+        }
+
+        removeViewpointMarkers(
+            selectedLot
+        );
+
+        viewLotDetailsPanel.style.display =
+            'none';
+
+        setSelectedLot(
+            null
+        );
+
+        await loadExistingLots();
+
+        Swal.fire({
+            toast: true,
+            position: 'top-end',
+
+            icon: 'success',
+
+            title:
+                result.value.message ??
+                'Lot deleted successfully.',
+
+            background:
+                '#0E5C17',
+
+            color:
+                '#FFFFFF',
+
+            showConfirmButton:
+                false,
+
+            timer:
+                3000,
+
+            timerProgressBar:
+                true,
+
+            showClass: {
+                popup: ''
+            },
+
+            hideClass: {
+                popup: ''
+            }
+        });
+
+    }
+);
 };

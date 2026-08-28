@@ -349,18 +349,30 @@
 
     <button
         type="button"
-        id="close-lot-details"
-        class="btn btn-light flex-fill"
-    >
-        Close
-    </button>
-
-    <button
-        type="button"
         id="edit-lot-details"
         class="btn btn-success flex-fill"
     >
         Edit
+    </button>
+
+    @if(auth()->user()->role === 'Admin')
+
+        <button
+            type="button"
+            id="delete-lot"
+            class="btn btn-danger flex-fill"
+        >
+            Delete
+        </button>
+
+    @endif
+
+    <button
+        type="button"
+        id="close-lot-details"
+        class="btn btn-light flex-fill"
+    >
+        Close
     </button>
 
 </div>
@@ -425,7 +437,10 @@
                 search
             </span>
         </button>
-
+<div
+    id="map-search-results"
+    class="map-search-results d-none"
+></div>
     </div>
 
 
@@ -478,6 +493,72 @@
 
     </div>
 
+
+{{-- ========================= --}}
+{{-- COORDINATE ENTRY PANEL --}}
+{{-- ========================= --}}
+
+<div
+    id="lot-coordinate-panel"
+    class="lot-details-panel"
+    style="display: none;"
+>
+
+    <div class="lot-details-header">
+
+        <div>
+            <h5 class="mb-1 fw-bold">
+                Enter Coordinates
+            </h5>
+
+            <small class="text-muted">
+                Add at least three points to create the lot boundary
+            </small>
+        </div>
+
+    </div>
+
+    <div class="lot-details-body">
+
+        <div
+            id="lot-coordinate-list"
+        ></div>
+
+        <button
+            type="button"
+            id="add-coordinate-row"
+            class="btn btn-outline-success w-100 mt-2"
+        >
+            <span class="material-icons align-middle">
+                add
+            </span>
+
+            Add Point
+        </button>
+
+    </div>
+
+    <div class="lot-details-footer">
+
+        <button
+            type="button"
+            id="cancel-coordinate-entry"
+            class="btn btn-light"
+        >
+            Cancel
+        </button>
+
+        <button
+            type="button"
+            id="confirm-coordinate-entry"
+            class="btn btn-success"
+        >
+            Create
+        </button>
+
+    </div>
+
+</div>
 
     {{-- ========================= --}}
     {{-- ZOOM --}}
