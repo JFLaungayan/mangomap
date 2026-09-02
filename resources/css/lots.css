@@ -1,0 +1,355 @@
+/* =========================
+   LOT MANAGEMENT PAGE
+========================= */
+
+.lots-page {
+    padding: 32px;
+}
+
+
+/* =========================
+   PAGE HEADER
+========================= */
+
+.lots-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.lots-page-title {
+    margin: 0 0 4px;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.lots-page-description {
+    margin: 0;
+    color: #6c757d;
+}
+
+.lots-create-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+
+/* =========================
+   CARD
+========================= */
+
+.lots-card {
+    background: #ffffff;
+    border: 1px solid #e8e8e8;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+
+/* =========================
+   TOOLBAR
+========================= */
+
+.lots-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.lots-search-container {
+    position: relative;
+    flex: 1;
+}
+
+.lots-search-icon {
+    position: absolute;
+    top: 50%;
+    left: 13px;
+    transform: translateY(-50%);
+    color: #777777;
+    pointer-events: none;
+}
+
+.lots-search {
+    padding-left: 43px;
+}
+
+.lots-filter-container {
+    width: 190px;
+}
+
+
+/* =========================
+   LIST HEADER
+========================= */
+
+.lots-list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px;
+}
+
+.lots-count {
+    min-width: 32px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: #eef5ef;
+    color: #0e5c17;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+}
+
+
+/* =========================
+   TABLE
+========================= */
+
+.lots-table {
+    width: 100%;
+    min-width: 900px;
+    margin-bottom: 0;
+    table-layout: fixed;
+    vertical-align: middle;
+}
+
+.lots-table .lots-column-id {
+    width: 7%;
+}
+
+.lots-table .lots-column-tag {
+    width: 14%;
+}
+
+.lots-table .lots-column-name {
+    width: 20%;
+}
+
+.lots-table .lots-column-description {
+    width: 29%;
+}
+
+.lots-table .lots-column-status {
+    width: 10%;
+}
+
+.lots-table .lots-column-actions {
+    width: 20%;
+}
+
+.lots-table thead th {
+    padding: 14px 20px;
+    border-top: 1px solid #eeeeee;
+    border-bottom: 1px solid #eeeeee;
+    background: #f8f9fa;
+    color: #555555;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.lots-table tbody td {
+    padding: 16px 20px;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.lots-table th,
+.lots-table td {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.lots-table th:last-child,
+.lots-table td:last-child {
+    width: 20%;
+}
+
+.lots-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.lot-tag {
+    font-weight: 700;
+}
+
+.lot-name {
+    font-weight: 600;
+}
+
+.lot-description {
+    max-width: 380px;
+    overflow: hidden;
+    color: #6c757d;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* =========================
+   STATUS
+========================= */
+
+.lot-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.lot-status-active {
+    background: #e9f7ed;
+    color: #198754;
+}
+
+.lot-status-inactive {
+    background: #f1f1f1;
+    color: #6c757d;
+}
+
+
+/* =========================
+   ACTIONS
+========================= */
+
+.lot-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.lot-action-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 6px 10px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.lot-action-button .material-icons {
+    font-size: 18px;
+}
+
+.lot-view-button {
+    border-color: #dee2e6;
+    color: #495057;
+}
+
+.lot-view-button:hover {
+    background: #f4f4f4;
+    color: #212529;
+}
+
+.lot-edit-button {
+    border-color: #198754;
+    color: #198754;
+}
+
+.lot-edit-button:hover {
+    background: #198754;
+    color: #ffffff;
+}
+
+.lot-delete-button {
+    border-color: #dc3545;
+    color: #dc3545;
+}
+
+.lot-delete-button:hover {
+    background: #dc3545;
+    color: #ffffff;
+}
+
+
+/* =========================
+   EMPTY STATE
+========================= */
+
+.lots-empty-state {
+    padding: 50px !important;
+    color: #8a8a8a;
+    text-align: center;
+}
+
+.lots-empty-state .material-icons {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 40px;
+}
+
+
+/* =========================
+   DARK MODE
+========================= */
+
+.dark-mode .lots-card {
+    border-color: #353535;
+    background: #222222;
+}
+
+.dark-mode .lots-toolbar,
+.dark-mode .lots-list-header,
+.dark-mode .lots-table tbody td {
+    border-color: #353535;
+}
+
+.dark-mode .lots-table thead th {
+    border-color: #353535;
+    background: #292929;
+    color: #cccccc;
+}
+
+.dark-mode .lot-view-button {
+    border-color: #555555;
+    color: #dddddd;
+}
+
+.dark-mode .lot-view-button:hover {
+    background: #333333;
+    color: #ffffff;
+}
+
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 768px) {
+
+    .lots-page {
+        padding: 20px;
+    }
+
+    .lots-page-header {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .lots-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .lots-filter-container {
+        width: 100%;
+    }
+
+    .lots-table-container {
+    position: relative;
+}
+}

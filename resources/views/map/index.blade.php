@@ -338,6 +338,11 @@
             class="text-muted small"
         ></div>
 
+        <div
+            id="view-lot-viewpoints-list"
+            class="lot-viewpoints-list mt-2"
+        ></div>
+
     </div>
 
 </div>

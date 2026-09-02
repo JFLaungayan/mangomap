@@ -551,23 +551,63 @@ const startLotDrawing = () => {
                     }
                 );
 
+            const contentType =
+                response.headers.get(
+                    'content-type'
+                ) ?? '';
+
+            if (
+                !contentType.includes(
+                    'application/json'
+                )
+            ) {
+
+                console.error(
+                    'SAVE LOT FAILED: Expected JSON but received:',
+                    await response.text()
+                );
+
+                alert(
+                    'The server returned an invalid response while saving the lot.'
+                );
+
+                return;
+            }
+
             const result =
                 await response.json();
 
             if (!response.ok) {
 
-                console.error(
-                    'SAVE LOT FAILED:',
-                    result
-                );
+    console.error(
+        'SAVE LOT FAILED:',
+        result
+    );
 
-                alert(
-                    'Failed to save lot.'
-                );
+    if (
+        response.status === 422 &&
+        result.errors
+    ) {
 
-                return;
+        const firstError =
+            Object.values(
+                result.errors
+            )[0]?.[0];
 
-            }
+        alert(
+            firstError ??
+            'The lot details are invalid.'
+        );
+
+        return;
+    }
+
+    alert(
+        'Failed to save lot.'
+    );
+
+    return;
+}
 
             drawnItems.removeLayer(
                 newLotPolygon

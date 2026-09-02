@@ -2,7 +2,7 @@ export const setupLotEditing = ({
     map,
     existingLots,
     existingLotItems,
-
+    returnToLotManagement,
     getSelectedLot,
     setSelectedLot,
 
@@ -15,6 +15,8 @@ export const setupLotEditing = ({
     showExistingLotBorders,
     deselectLot,
     setLotDetailsEditing,
+    setLotViewpointsEditing,
+    getLotViewpointCoordinates,
 
     enableVertexSnapping,
     overlapsExistingLot,
@@ -53,16 +55,24 @@ elements: {
 
     };
 
-    // =========================
-    // CLOSE / CANCEL LOT
-    // =========================
+// =========================
+// CLOSE / CANCEL LOT
+// =========================
 
-    closeLotDetailsButton?.addEventListener(
-        'click',
-        async () => {
+closeLotDetailsButton?.addEventListener(
+    'click',
+    async () => {
 
-            const selectedLot =
-                getSelectedLot();
+        if (returnToLotManagement) {
+
+            window.location.href =
+                '/lots';
+
+            return;
+        }
+
+        const selectedLot =
+            getSelectedLot();
 
             if (!selectedLot) {
                 return;
@@ -186,6 +196,11 @@ elements: {
                     true
                 );
 
+                setLotViewpointsEditing(
+                    selectedLot,
+                    true
+                );
+
                 if (
                     polygon.editing &&
                     typeof polygon.editing.enable ===
@@ -293,7 +308,12 @@ elements: {
                                         viewLotStatus.value,
 
                                     coordinates:
-                                        coordinates
+                                        coordinates,
+
+                                    viewpoints:
+                                        getLotViewpointCoordinates(
+                                            selectedLot
+                                        )
                                 })
                         }
                     );

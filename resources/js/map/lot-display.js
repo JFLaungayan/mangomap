@@ -359,22 +359,7 @@ export const setupLotDisplay = ({
         lotObject
     ) => {
 
-        lotObject.polygon.setStyle({
-            opacity: 0,
-            fillOpacity: 0
-        });
-
-        if (
-            !existingLotItems.hasLayer(
-                lotObject.marker
-            )
-        ) {
-
-            existingLotItems.addLayer(
-                lotObject.marker
-            );
-
-        }
+        hideExistingLotBorders();
 
         lotObject
             .viewpointMarkers
@@ -421,6 +406,46 @@ export const setupLotDisplay = ({
             !editing;
 
     };
+
+    // =========================
+// SHOW SELECTED LOT
+// =========================
+
+const showSelectedLot = (
+    selectedLot
+) => {
+
+    existingLots.forEach(
+        lot => {
+
+            lot.polygon.setStyle({
+                opacity:
+                    lot === selectedLot
+                        ? 1
+                        : 0,
+
+                fillOpacity:
+                    lot === selectedLot
+                        ? 0.08
+                        : 0
+            });
+
+            if (
+                existingLotItems.hasLayer(
+                    lot.marker
+                )
+            ) {
+
+                existingLotItems.removeLayer(
+                    lot.marker
+                );
+
+            }
+
+        }
+    );
+
+};
 
     // =========================
     // SHOW LOT DETAILS
@@ -472,21 +497,22 @@ export const setupLotDisplay = ({
 
     };
 
-    return {
-        loadExistingLots,
-        showExistingLotBorders,
-        hideExistingLotBorders,
-        deselectLot,
-        showLotDetails,
-        setLotDetailsEditing,
+return {
+    loadExistingLots,
+    showExistingLotBorders,
+    hideExistingLotBorders,
+    showSelectedLot,
+    deselectLot,
+    showLotDetails,
+    setLotDetailsEditing,
 
-        elements: {
-            viewLotDetailsPanel,
-            viewLotTag,
-            viewLotName,
-            viewLotDescription,
-            viewLotStatus
-        }
-    };
+    elements: {
+        viewLotDetailsPanel,
+        viewLotTag,
+        viewLotName,
+        viewLotDescription,
+        viewLotStatus
+    }
+};
 
 };

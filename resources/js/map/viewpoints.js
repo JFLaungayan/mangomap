@@ -22,6 +22,11 @@ export const setupViewpoints = ({
             'no-viewpoints'
         );
 
+    const savedViewpointList =
+        document.getElementById(
+            'view-lot-viewpoints-list'
+        );
+
     let placingViewpoint = false;
     let viewpoints = [];
 
@@ -45,6 +50,53 @@ export const setupViewpoints = ({
             iconSize: [36, 46],
             iconAnchor: [18, 46]
         });
+
+    };
+
+    const renderSavedViewpointList = (
+        lotObject
+    ) => {
+
+        if (!savedViewpointList) {
+            return;
+        }
+
+        savedViewpointList.innerHTML = '';
+
+        const savedViewpoints =
+            lotObject.lot.viewpoints ?? [];
+
+        savedViewpoints.forEach(
+            (viewpoint, index) => {
+
+                const coordinates =
+                    typeof viewpoint.coordinates === 'string'
+                        ? JSON.parse(viewpoint.coordinates)
+                        : viewpoint.coordinates;
+
+                const item =
+                    document.createElement('div');
+
+                item.className =
+                    'lot-viewpoint-item';
+
+                item.innerHTML = `
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="material-icons">three_sixty</span>
+                        <div>
+                            <div class="fw-semibold">Viewpoint ${index + 1}</div>
+                            <div class="text-muted small">
+                                ${Number(coordinates.lat).toFixed(7)},
+                                ${Number(coordinates.lng).toFixed(7)}
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                savedViewpointList.appendChild(item);
+
+            }
+        );
 
     };
 
@@ -87,7 +139,8 @@ export const setupViewpoints = ({
                         ],
                         {
                             icon:
-                                createViewpointIcon()
+                                createViewpointIcon(),
+                            draggable: false
                         }
                     )
                     .addTo(map);
@@ -112,10 +165,107 @@ export const setupViewpoints = ({
                     .viewpointMarkers
                     .push(marker);
 
+                marker.savedViewpoint =
+                    viewpoint;
+
+            }
+        );
+
+        renderSavedViewpointList(
+            lotObject
+        );
+
+    };
+
+    const setLotViewpointsEditing = (
+        lotObject,
+        editing
+    ) => {
+
+        lotObject.viewpointMarkers.forEach(
+            marker => {
+
+                if (editing) {
+                    marker.dragging.enable();
+                } else {
+                    marker.dragging.disable();
+                }
+
+                marker.off('drag');
+                marker.off('dragend');
+
+                if (!editing) {
+                    return;
+                }
+
+                marker.on('drag', () => {
+
+                    const lotFeature =
+                        lotObject.polygon.toGeoJSON();
+
+                    const latlng = marker.getLatLng();
+                    const point = turf.point([
+                        latlng.lng,
+                        latlng.lat
+                    ]);
+
+                    if (
+                        !turf.booleanPointInPolygon(
+                            point,
+                            lotFeature
+                        )
+                    ) {
+
+                        const clipped =
+                            turf.nearestPointOnLine(
+                                turf.polygonToLine(
+                                    lotFeature
+                                ),
+                                point
+                            );
+
+                        marker.setLatLng([
+                            clipped.geometry.coordinates[1],
+                            clipped.geometry.coordinates[0]
+                        ]);
+
+                    }
+
+                });
+
+                marker.on('dragend', () => {
+
+                    const latlng = marker.getLatLng();
+
+                    marker.savedViewpoint.coordinates = {
+                        lat: latlng.lat,
+                        lng: latlng.lng
+                    };
+
+                    renderSavedViewpointList(
+                        lotObject
+                    );
+
+                });
+
             }
         );
 
     };
+
+    const getLotViewpointCoordinates = (
+        lotObject
+    ) => lotObject.viewpointMarkers.map(
+        marker => {
+            const latlng = marker.getLatLng();
+
+            return {
+                id: marker.savedViewpoint.id,
+                lat: latlng.lat,
+                lng: latlng.lng
+            };
+        }
+    );
 
     // =========================
     // UPDATE VIEWPOINT LIST
@@ -493,6 +643,8 @@ export const setupViewpoints = ({
 
     return {
         showLotViewpoints,
+        setLotViewpointsEditing,
+        getLotViewpointCoordinates,
         getViewpoints,
         clearViewpoints
     };

@@ -197,32 +197,11 @@ const selectLot = async (lotObject) => {
     selectedLot =
         lotObject;
 
-    // =========================
-    // HIDE LOT PIN
-    // =========================
+    showSelectedLot(
+        lotObject
+    );
 
-    if (
-        existingLotItems.hasLayer(
-            lotObject.marker
-        )
-    ) {
-
-        existingLotItems.removeLayer(
-            lotObject.marker
-        );
-
-    }
-
-    // =========================
-    // SHOW LOT BORDER
-    // =========================
-
-    lotObject.polygon.setStyle({
-        opacity: 1,
-        fillOpacity: 0.15
-    });
-
-    lotObject.polygon.bringToFront();
+lotObject.polygon.bringToFront();
 
     // =========================
     // SHOW VIEWPOINTS
@@ -232,13 +211,47 @@ const selectLot = async (lotObject) => {
         lotObject
     );
 
-    // =========================
-    // SHOW DETAILS
-    // =========================
+// =========================
+// SHOW DETAILS
+// =========================
 
-    showLotDetails(
-        lotObject.lot
+showLotDetails(
+    lotObject.lot
+);
+
+// =========================
+// FOCUS SELECTED LOT
+// =========================
+
+requestAnimationFrame(() => {
+
+    const panelWidth =
+        viewLotDetailsPanel
+            ?.getBoundingClientRect()
+            .width ?? 0;
+
+    map.fitBounds(
+        lotObject.polygon.getBounds(),
+        {
+            paddingTopLeft: [
+                80,
+                80
+            ],
+
+            paddingBottomRight: [
+                panelWidth + 80,
+                80
+            ],
+
+            maxZoom: 20,
+
+            animate: true,
+
+            duration: 0.5
+        }
     );
+
+});
 
 };
     // =========================
@@ -318,6 +331,8 @@ const deleteLotButton =
 const {openViewpointPanorama} = setupPanorama();
 const {
     showLotViewpoints,
+    setLotViewpointsEditing,
+    getLotViewpointCoordinates,
     getViewpoints,
     clearViewpoints
 } = setupViewpoints({
@@ -337,6 +352,7 @@ const {
     loadExistingLots,
     showExistingLotBorders,
     hideExistingLotBorders,
+    showSelectedLot,
     deselectLot,
     showLotDetails,
     setLotDetailsEditing,
@@ -379,6 +395,10 @@ setupLotEditing({
     map,
     existingLots,
     existingLotItems,
+    returnToLotManagement:
+        new URLSearchParams(
+            window.location.search
+        ).has('lot'),
 
     getSelectedLot: () =>
         selectedLot,
@@ -400,6 +420,8 @@ setupLotEditing({
     showExistingLotBorders,
     deselectLot,
     setLotDetailsEditing,
+    setLotViewpointsEditing,
+    getLotViewpointCoordinates,
 
     enableVertexSnapping,
     overlapsExistingLot,
@@ -642,7 +664,94 @@ viewLotDetailsPanel?.addEventListener(
     }
 );
 
-loadExistingLots();
+// =========================
+// REQUESTED MAP ACTION
+// =========================
+
+const openRequestedMapAction =
+    async () => {
+
+        const params =
+            new URLSearchParams(
+                window.location.search
+            );
+
+        const requestedAction =
+            params.get(
+                'action'
+            );
+
+        const requestedLotId =
+            Number(
+                params.get(
+                    'lot'
+                )
+            );
+
+
+        // =========================
+        // CREATE LOT
+        // =========================
+
+        if (
+            requestedAction ===
+            'create'
+        ) {
+
+            createLotButton?.click();
+
+            return;
+        }
+
+
+        // =========================
+        // VIEW / EDIT LOT
+        // =========================
+
+        if (!requestedLotId) {
+            return;
+        }
+
+        const lotObject =
+            existingLots.find(
+                lot =>
+                    lot.id ===
+                    requestedLotId
+            );
+
+        if (!lotObject) {
+            return;
+        }
+
+        await selectLot(
+            lotObject
+        );
+
+        // =========================
+        // EDIT LOT
+        // =========================
+
+        if (
+            requestedAction ===
+            'edit'
+        ) {
+
+            editLotDetailsButton
+                ?.click();
+
+        }
+
+    };
+
+
+// =========================
+// INITIAL LOAD
+// =========================
+
+loadExistingLots()
+    .then(
+        openRequestedMapAction
+    );
 
 
 }

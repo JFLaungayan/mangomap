@@ -16,7 +16,9 @@ class MapController extends Controller
     public function destroy(Lot $lot)
     {
         if (auth()->user()->role !== 'Admin') {
-            abort(403);
+            return response()->json([
+                'message' => 'You are not authorized to delete lots.'
+            ], 403);
         }
 
         $lot->delete();

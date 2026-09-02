@@ -7,9 +7,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\MapController;
 use App\Http\Controllers\LotController;
-/*
-     
-*/
+
 Route::get('/', function () {
      return redirect()->route('login');
 });
@@ -46,6 +44,8 @@ Route::middleware('auth')->group(function(){
           ->name('map.lots');
      Route::put('/map/lots/{lot}', [LotController::class, 'update'])
           ->name('lots.update');
+     Route::get('/lots', [LotController::class, 'index'])
+          ->name('lots.index');
      
      Route::middleware('admin')->group(function(){
           Route::get('/users/create', [UserController::class, 'create'])

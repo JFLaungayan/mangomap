@@ -619,3 +619,7 @@ html.dark-mode .lot-details-body .form-select option {
 .remove-coordinate-row .material-icons {
     font-size: 20px;
 }
+
+#delete-lot {
+    color: #ffffff !important;
+}

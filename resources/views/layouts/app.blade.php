@@ -17,6 +17,21 @@
     <title>@yield('title', 'MangoMap')</title>
 </head>
 <body class="@yield('bodyClass')">
+    
+    <div
+        id="page-loader"
+        class="page-loader"
+    >
+        <div class="page-loader-content">
+
+            <div class="page-loader-spinner"></div>
+
+            <div class="page-loader-text">
+                Loading...
+            </div>
+
+        </div>
+    </div>
 
     <aside id="sidebar">
 
@@ -48,7 +63,7 @@
                 <span class="menu-text show-expanded">Map</span>
             </a>
 
-            <a href="#">
+            <a href="{{ route('lots.index') }}" class="{{ request()->routeIs('lots.*') ? 'active' : '' }}">
                 <span class="material-icons">park</span>
                 <span class="menu-text show-expanded">Lots</span>
             </a>

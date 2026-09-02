@@ -1,5 +1,6 @@
 @import 'bootstrap/dist/css/bootstrap.min.css';
 @import './map.css';
+@import './lots.css';
 
 .form-control:focus,
 .form-select:focus {
@@ -409,4 +410,62 @@ html.dark-mode .table > :not(caption) > * > * {
 
 body.map-page main {
     padding: 0;
+}
+
+/* =========================
+   PAGE LOADER
+========================= */
+
+.page-loader {
+    position: fixed;
+    inset: 0;
+
+    z-index: 99999;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: var(--bs-body-bg, #ffffff);
+}
+
+.app-loader {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+}
+
+.page-loader-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 12px;
+}
+
+.page-loader-spinner {
+    width: 42px;
+    height: 42px;
+
+    border: 4px solid #dddddd;
+    border-top-color: #198754;
+    border-radius: 50%;
+
+    animation:
+        page-loader-spin
+        0.8s linear infinite;
+}
+
+.page-loader-text {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+@keyframes page-loader-spin {
+    to {
+        transform: rotate(360deg);
+    }
 }
