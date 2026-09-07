@@ -213,19 +213,46 @@ public function update(Request $request, Lot $lot)
     ]);
 }
 
-    public function mapLots()
-    {
-        $lots = Lot::with('viewpoints')
-            ->select(
-                'id',
-                'lot_tag',
-                'lot_name',
-                'description',
-                'status',
-                'coordinates'
-            )
-            ->get();
+public function mapLots()
+{
+    $lots = Lot::with([
+        'viewpoints',
 
-        return response()->json($lots);
-    }
+        'activities' => function ($query) {
+            $query
+                ->select(
+                    'id',
+                    'lot_id',
+                    'activity_type',
+                    'title',
+                    'scheduled_at',
+                    'status'
+                )
+                ->where(
+                    'status',
+                    'Scheduled'
+                )
+                ->where(
+                    'scheduled_at',
+                    '>=',
+                    now()
+                )
+                ->orderBy(
+                    'scheduled_at'
+                )
+                ->limit(3);
+        },
+    ])
+        ->select(
+            'id',
+            'lot_tag',
+            'lot_name',
+            'description',
+            'status',
+            'coordinates'
+        )
+        ->get();
+
+    return response()->json($lots);
+}
 }

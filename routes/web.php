@@ -7,6 +7,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\MapController;
 use App\Http\Controllers\LotController;
+use App\Http\Controllers\ActivityController;
 
 Route::get('/', function () {
      return redirect()->route('login');
@@ -46,7 +47,15 @@ Route::middleware('auth')->group(function(){
           ->name('lots.update');
      Route::get('/lots', [LotController::class, 'index'])
           ->name('lots.index');
-     
+     Route::get('/activities', [ActivityController::class, 'index'])
+          ->name('activities.index');
+     Route::get('/activities/create', [ActivityController::class, 'create'])
+          ->name('activities.create');
+     Route::get('/activities/{activity}', [ActivityController::class, 'show'])
+          ->name('activities.show');
+     Route::post('/activities', [ActivityController::class, 'store',])
+          ->name('activities.store');
+
      Route::middleware('admin')->group(function(){
           Route::get('/users/create', [UserController::class, 'create'])
                ->name('users.create');

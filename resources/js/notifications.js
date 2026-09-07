@@ -156,33 +156,68 @@ document.addEventListener('submit', function (event) {
 });
 });
 
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener(
+    'DOMContentLoaded',
+    function () {
 
-    if (window.successMessage) {
-        Swal.fire({
-            toast: true,
-            position: 'top-end',
-            icon: 'success',
-            title: window.successMessage,
+        if (window.successMessage) {
 
-            background: '#0E5C17',
-            color: '#FFFFFF',
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'success',
 
-            showConfirmButton: false,
-            timer: 3000,
-            timerProgressBar: true,
+                title:
+                    window.successMessage,
 
-            showClass: {
-                popup: ''
-            },
+                background: '#0E5C17',
+                color: '#FFFFFF',
 
-            hideClass: {
-                popup: ''
-            }
-        });
+                showConfirmButton: false,
+
+                timer: 3000,
+                timerProgressBar: true,
+
+                showClass: {
+                    popup: ''
+                },
+
+                hideClass: {
+                    popup: ''
+                }
+            });
+
+            return;
+        }
+
+        if (window.errorMessage) {
+
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'error',
+
+                title:
+                    window.errorMessage,
+
+                showConfirmButton: false,
+
+                timer: 4000,
+                timerProgressBar: true,
+
+                showClass: {
+                    popup: ''
+                },
+
+                hideClass: {
+                    popup: ''
+                }
+            });
+
+        }
 
     }
-});
+);
 
 document.addEventListener('submit', function (event) {
 

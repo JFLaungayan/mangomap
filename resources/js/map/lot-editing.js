@@ -29,6 +29,7 @@ elements: {
     viewLotStatus,
     closeLotDetailsButton,
     editLotDetailsButton,
+    cancelLotEditButton,
     deleteLotButton
 }
 }) => {
@@ -54,9 +55,83 @@ elements: {
         lotObject.viewpointMarkers = [];
 
     };
-
 // =========================
-// CLOSE / CANCEL LOT
+// CANCEL LOT EDIT
+// =========================
+
+const cancelLotEdit = async () => {
+
+    const selectedLot =
+        getSelectedLot();
+
+    if (
+        !selectedLot ||
+        !getEditingExistingLot()
+    ) {
+        return;
+    }
+
+    const lotId =
+        selectedLot.id;
+
+    if (
+        selectedLot.polygon.editing &&
+        selectedLot.polygon.editing.enabled()
+    ) {
+
+        selectedLot
+            .polygon
+            .editing
+            .disable();
+
+    }
+
+    removeViewpointMarkers(
+        selectedLot
+    );
+
+    setEditingExistingLot(
+        false
+    );
+
+    setLotDetailsEditing(
+        false
+    );
+
+    editLotDetailsButton.textContent =
+        'Edit';
+
+    cancelLotEditButton.style.display =
+        'none';
+
+    if (deleteLotButton) {
+        deleteLotButton.style.display =
+            '';
+    }
+
+    setSelectedLot(
+        null
+    );
+
+    await loadExistingLots();
+
+    const reloadedLot =
+        existingLots.find(
+            lot =>
+                lot.id === lotId
+        );
+
+    if (reloadedLot) {
+
+        await selectLot(
+            reloadedLot
+        );
+
+    }
+
+};
+// =========================
+// CLOSE LOT DETAILS
 // =========================
 
 closeLotDetailsButton?.addEventListener(
@@ -71,77 +146,47 @@ closeLotDetailsButton?.addEventListener(
             return;
         }
 
+        if (
+            getEditingExistingLot()
+        ) {
+
+            await cancelLotEdit();
+
+        }
+
         const selectedLot =
             getSelectedLot();
 
-            if (!selectedLot) {
-                return;
-            }
-
-            // =========================
-            // CANCEL EDITING
-            // =========================
-
-            if (
-                getEditingExistingLot()
-            ) {
-
-                if (
-                    selectedLot.polygon.editing &&
-                    selectedLot.polygon.editing.enabled()
-                ) {
-
-                    selectedLot
-                        .polygon
-                        .editing
-                        .disable();
-
-                }
-
-                removeViewpointMarkers(
-                    selectedLot
-                );
-
-                setEditingExistingLot(
-                    false
-                );
-
-                setSelectedLot(
-                    null
-                );
-
-                viewLotDetailsPanel.style.display =
-                    'none';
-
-                await loadExistingLots();
-
-                editLotDetailsButton.textContent =
-                    'Edit';
-
-                closeLotDetailsButton.textContent =
-                    'Close';
-
-                return;
-
-            }
-
-            // =========================
-            // NORMAL CLOSE
-            // =========================
-
-            deselectLot(
-                selectedLot
-            );
-
-            setSelectedLot(
-                null
-            );
-
-            viewLotDetailsPanel.style.display =
-                'none';
-
+        if (!selectedLot) {
+            return;
         }
-    );
+
+        deselectLot(
+            selectedLot
+        );
+
+        setSelectedLot(
+            null
+        );
+
+        viewLotDetailsPanel.style.display =
+            'none';
+
+    }
+);
+
+// =========================
+// CANCEL LOT EDIT BUTTON
+// =========================
+
+cancelLotEditButton?.addEventListener(
+    'click',
+    async () => {
+
+        await cancelLotEdit();
+
+    }
+);
 
     // =========================
     // EDIT / SAVE LOT
@@ -219,8 +264,13 @@ closeLotDetailsButton?.addEventListener(
                 editLotDetailsButton.textContent =
                     'Save Changes';
 
-                closeLotDetailsButton.textContent =
-                    'Cancel';
+                cancelLotEditButton.style.display =
+                    '';
+
+                if (deleteLotButton) {
+                    deleteLotButton.style.display =
+                        'none';
+                }
 
                 return;
 
@@ -417,15 +467,20 @@ closeLotDetailsButton?.addEventListener(
                 false
             );
 
-            editLotDetailsButton.textContent =
-                'Edit';
+editLotDetailsButton.textContent =
+    'Edit';
 
-            closeLotDetailsButton.textContent =
-                'Close';
+cancelLotEditButton.style.display =
+    'none';
 
-            removeViewpointMarkers(
-                selectedLot
-            );
+if (deleteLotButton) {
+    deleteLotButton.style.display =
+        '';
+}
+
+removeViewpointMarkers(
+    selectedLot
+);
 
             setSelectedLot(
                 null

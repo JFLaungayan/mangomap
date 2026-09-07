@@ -68,7 +68,7 @@
                 <span class="menu-text show-expanded">Lots</span>
             </a>
 
-            <a href="#">
+            <a href="{{ route('activities.index') }}" class="{{ request()->routeIs('activities.*') ? 'active' : '' }}">
                 <span class="material-icons">event</span>
                 <span class="menu-text show-expanded">Activities</span>
             </a>
@@ -111,18 +111,24 @@
         @yield('content')
 
     </main>
-    <script>
-        window.usersIndexUrl = "{{ route('users.index') }}";
-        window.successMessage = @json(session('success'));
+<script>
+    window.usersIndexUrl = "{{ route('users.index') }}";
 
-        window.temporaryPassword = @json(session('temporary_password'));
+    window.successMessage =
+        @json(session('success'));
 
-        window.temporaryPasswordUsername =
-            @json(session('temporary_password_username'));
+    window.errorMessage =
+        @json($errors->first());
 
-        window.temporaryPasswordEmail =
-            @json(session('temporary_password_email'));
-    </script>
+    window.temporaryPassword =
+        @json(session('temporary_password'));
+
+    window.temporaryPasswordUsername =
+        @json(session('temporary_password_username'));
+
+    window.temporaryPasswordEmail =
+        @json(session('temporary_password_email'));
+</script>
 @stack('scripts')
 </body>
 </html>

@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-
+use Illuminate\Database\Eloquent\Relations\HasMany;
 class Lot extends Model
 {
     protected $table = 'lots';
@@ -23,5 +23,10 @@ class Lot extends Model
     public function viewpoints()
     {
         return $this->hasMany(LotViewpoint::class);
+    }
+
+    public function activities(): HasMany
+    {
+        return $this->hasMany(Activity::class);
     }
 }

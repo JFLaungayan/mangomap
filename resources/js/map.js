@@ -262,7 +262,6 @@ requestAnimationFrame(() => {
         document.getElementById(
             'create-lot-button'
         );
-
     const cancelLotButton =
         document.getElementById(
             'cancel-lot-button'
@@ -323,9 +322,17 @@ const lotDetailsPanel =
 
 const closeLotDetailsButton = document.getElementById('close-lot-details');
 const editLotDetailsButton = document.getElementById('edit-lot-details');
+const cancelLotEditButton =
+    document.getElementById(
+        'cancel-lot-edit'
+    );
 const deleteLotButton =
     document.getElementById(
         'delete-lot'
+    );
+    const scheduleLotActivityButton =
+    document.getElementById(
+        'schedule-lot-activity'
     );
 
 const {openViewpointPanorama} = setupPanorama();
@@ -343,7 +350,6 @@ const {
 
     openViewpointPanorama
 });
-
 // =========================
 // LOT DISPLAY
 // =========================
@@ -364,19 +370,41 @@ const {
         viewLotDescription,
         viewLotStatus
     }
+    
 
 } = setupLotDisplay({
     map,
     existingLots,
     existingLotItems,
     
-    onLotClick: lotObject => {
-        selectLot(
-            lotObject
-        );
-    }
+onLotClick: lotObject => {
+
+    selectLot(
+        lotObject
+    );
+
+}
 });
 
+// =========================
+// SCHEDULE ACTIVITY
+// =========================
+
+scheduleLotActivityButton
+    ?.addEventListener(
+        'click',
+        () => {
+
+            if (!selectedLot) {
+                return;
+            }
+
+            window.location.href =
+                `/activities/create?lot=${selectedLot.id}`;
+
+        }
+    );
+    
 // =========================
 // LOT SEARCH
 // =========================
@@ -395,10 +423,10 @@ setupLotEditing({
     map,
     existingLots,
     existingLotItems,
-    returnToLotManagement:
-        new URLSearchParams(
-            window.location.search
-        ).has('lot'),
+returnToLotManagement:
+    new URLSearchParams(
+        window.location.search
+    ).get('from') === 'lots',
 
     getSelectedLot: () =>
         selectedLot,
@@ -434,6 +462,7 @@ elements: {
     viewLotStatus,
     closeLotDetailsButton,
     editLotDetailsButton,
+    cancelLotEditButton,
     deleteLotButton
 }
 });
@@ -688,6 +717,20 @@ const openRequestedMapAction =
                 )
             );
 
+// =========================
+// SCHEDULE ACTIVITY
+// =========================
+
+if (
+    requestedAction ===
+    'schedule-activity'
+) {
+
+    activityScheduling
+        ?.startSchedulingMode();
+
+    return;
+}
 
         // =========================
         // CREATE LOT

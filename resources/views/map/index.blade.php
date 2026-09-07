@@ -220,25 +220,24 @@
         style="display: none;"
     >
 
-        <div class="lot-details-header">
+<div class="lot-details-header">
 
-            <div>
+    <h5 class="mb-0 fw-bold">
+        Lot Details
+    </h5>
 
-                <div class="d-flex align-items-center gap-2">
+    <button
+        type="button"
+        id="close-lot-details"
+        class="btn btn-light lot-details-close"
+        aria-label="Close"
+    >
+        <span class="material-icons">
+            close
+        </span>
+    </button>
 
-                    <span class="material-icons text-success">
-                        landscape
-                    </span>
-
-                </div>
-
-                <small class="text-muted">
-                    Lot information and viewpoints
-                </small>
-
-            </div>
-
-        </div>
+</div>
 
 <div class="lot-details-body">
 
@@ -313,51 +312,59 @@
         </select>
     </div>
 
-    <div class="lot-viewpoints-section">
+<div class="lot-summary-section">
 
-        <div class="d-flex justify-content-between align-items-center mb-2">
+    <div class="lot-activity-actions">
 
-            <div>
-                <div class="fw-semibold">
-                    360 Viewpoints
-                </div>
-
-                <div class="text-muted small">
-                    Viewpoints assigned to this lot
-                </div>
-            </div>
-
-            <span class="material-icons text-muted">
-                three_sixty
+        <button
+            type="button"
+            id="schedule-lot-activity"
+            class="btn btn-primary lot-action-button"
+        >
+            <span class="material-icons align-middle me-1">
+                event_available
             </span>
 
-        </div>
+            Schedule Activity
+        </button>
 
-        <div
-            id="view-lot-viewpoint-count"
-            class="text-muted small"
-        ></div>
-
-        <div
-            id="view-lot-viewpoints-list"
-            class="lot-viewpoints-list mt-2"
-        ></div>
+        <a
+            href="{{ route('activities.index') }}"
+            class="btn btn-outline-primary lot-action-button"
+        >
+            View All
+        </a>
 
     </div>
+
+    <div
+        id="lot-upcoming-activities"
+        class="lot-upcoming-activities"
+    ></div>
 
 </div>
 
 
-        {{-- VIEW LOT FOOTER --}}
+</div>
 
-<div class="lot-details-footer d-flex gap-2">
+
+<div class="lot-details-footer">
 
     <button
         type="button"
         id="edit-lot-details"
-        class="btn btn-success flex-fill"
+        class="btn btn-success lot-action-button"
     >
         Edit
+    </button>
+
+    <button
+        type="button"
+        id="cancel-lot-edit"
+        class="btn btn-secondary lot-action-button"
+        style="display: none;"
+    >
+        Cancel
     </button>
 
     @if(auth()->user()->role === 'Admin')
@@ -365,20 +372,12 @@
         <button
             type="button"
             id="delete-lot"
-            class="btn btn-danger flex-fill"
+            class="btn btn-danger lot-action-button"
         >
             Delete
         </button>
 
     @endif
-
-    <button
-        type="button"
-        id="close-lot-details"
-        class="btn btn-light flex-fill"
-    >
-        Close
-    </button>
 
 </div>
 

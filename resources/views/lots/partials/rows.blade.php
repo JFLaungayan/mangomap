@@ -50,10 +50,14 @@
         <td class="text-center text-nowrap">
 
             {{-- VIEW --}}
-            <a
-                href="{{ url('/map') }}?lot={{ $lot->id }}&action=view"
-                class="btn btn-info btn-sm"
-            >
+<a
+    href="{{ route('map.index', [
+        'lot' => $lot->id,
+        'action' => 'view',
+        'from' => 'lots',
+    ]) }}"
+    class="btn btn-info btn-sm"
+>
                 <span
                     class="material-icons align-middle"
                     style="font-size: 16px;"
@@ -66,10 +70,14 @@
 
 
             {{-- EDIT --}}
-            <a
-                href="{{ url('/map') }}?lot={{ $lot->id }}&action=edit"
-                class="btn btn-warning btn-sm"
-            >
+<a
+    href="{{ route('map.index', [
+        'lot' => $lot->id,
+        'action' => 'edit',
+        'from' => 'lots',
+    ]) }}"
+    class="btn btn-warning btn-sm"
+>
                 <span
                     class="material-icons align-middle"
                     style="font-size: 16px;"
