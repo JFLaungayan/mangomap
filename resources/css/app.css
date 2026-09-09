@@ -1,6 +1,7 @@
 @import 'bootstrap/dist/css/bootstrap.min.css';
 @import './map.css';
 @import './lots.css';
+@import './users.css';
 
 .form-control:focus,
 .form-select:focus {
@@ -401,11 +402,11 @@ html.dark-mode .table > :not(caption) > * > * {
    ========================= */
 
 .btn-danger {
-    color: #000 !important;
+    color: #fff !important;
 }
 
 .btn-danger .material-icons {
-    color: #000 !important;
+    color: #fff !important;
 }
 
 body.map-page main {

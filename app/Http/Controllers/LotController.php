@@ -9,49 +9,49 @@ use Illuminate\Validation\Rule;
 
 class LotController extends Controller
 {
-        public function index(Request $request)
-    {
-        $query = Lot::query()
-            ->select(
-                'id',
-                'lot_tag',
-                'lot_name',
-                'description',
-                'status',
-                'created_at'
-            );
+public function index(Request $request)
+{
+    $query = Lot::query()
+        ->select(
+            'id',
+            'lot_tag',
+            'lot_name',
+            'description',
+            'status',
+            'created_at'
+        );
 
-        if ($request->filled('search')) {
-            $search = trim($request->search);
+    if ($request->filled('search')) {
+        $search = trim($request->search);
 
-            $query->where(function ($query) use ($search) {
-                $query
-                    ->where(
-                        'lot_tag',
-                        'like',
-                        "%{$search}%"
-                    )
-                    ->orWhere(
-                        'lot_name',
-                        'like',
-                        "%{$search}%"
-                    )
-                    ->orWhere(
-                        'description',
-                        'like',
-                        "%{$search}%"
-                    );
-            });
-        }
+        $query->where(function ($query) use ($search) {
+            $query
+                ->where(
+                    'lot_tag',
+                    'like',
+                    "%{$search}%"
+                )
+                ->orWhere(
+                    'lot_name',
+                    'like',
+                    "%{$search}%"
+                )
+                ->orWhere(
+                    'description',
+                    'like',
+                    "%{$search}%"
+                );
+        });
+    }
 
-        if ($request->filled('status')) {
-            $query->where(
-                'status',
-                $request->status
-            );
-        }
+    if ($request->filled('status')) {
+        $query->where(
+            'status',
+            $request->status
+        );
+    }
 
-        if ($request->filled('sort')) {
+    if ($request->filled('sort')) {
 
         if ($request->sort === 'asc') {
 
@@ -86,34 +86,47 @@ class LotController extends Controller
     }
 
     $lots =
-        $query->get();
+        $query
+            ->paginate(10)
+            ->withQueryString();
 
-        if ($request->ajax()) {
-            return response()->json([
-                'html' => view(
-                    'lots.partials.rows',
-                    compact('lots')
-                )->render(),
 
-                'count' => $lots->count()
-            ]);
-        }
+    if ($request->ajax()) {
+        return response()->json([
+            'html' => view(
+                'lots.partials.rows',
+                compact('lots')
+            )->render(),
 
-        $statuses = Lot::query()
-            ->whereNotNull('status')
-            ->where('status', '!=', '')
-            ->distinct()
-            ->orderBy('status')
-            ->pluck('status');
+            'pagination' => view(
+                'components.table-pagination',
+                [
+                    'paginator' => $lots,
+                    'ajax' => true,
+                ]
+            )->render(),
 
-        return view(
-            'lots.index',
-            compact(
-                'lots',
-                'statuses'
-            )
-        );
+            'count' => $lots->total(),
+        ]);
     }
+
+
+    $statuses = Lot::query()
+        ->whereNotNull('status')
+        ->where('status', '!=', '')
+        ->distinct()
+        ->orderBy('status')
+        ->pluck('status');
+
+
+    return view(
+        'lots.index',
+        compact(
+            'lots',
+            'statuses'
+        )
+    );
+}
 public function store(Request $request)
 {
     $validated = $request->validate([
@@ -225,7 +238,7 @@ public function mapLots()
                     'lot_id',
                     'activity_type',
                     'title',
-                    'scheduled_at',
+                    'scheduled_date',
                     'status'
                 )
                 ->where(
@@ -233,12 +246,12 @@ public function mapLots()
                     'Scheduled'
                 )
                 ->where(
-                    'scheduled_at',
+                    'scheduled_date',
                     '>=',
                     now()
                 )
                 ->orderBy(
-                    'scheduled_at'
+                    'scheduled_date'
                 )
                 ->limit(3);
         },

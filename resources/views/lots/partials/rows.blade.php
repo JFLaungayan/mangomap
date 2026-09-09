@@ -56,7 +56,7 @@
         'action' => 'view',
         'from' => 'lots',
     ]) }}"
-    class="btn btn-info btn-sm"
+    class="btn btn-info btn-sm text-white"
 >
                 <span
                     class="material-icons align-middle"
@@ -76,7 +76,7 @@
         'action' => 'edit',
         'from' => 'lots',
     ]) }}"
-    class="btn btn-warning btn-sm"
+    class="btn btn-warning btn-sm text-white"
 >
                 <span
                     class="material-icons align-middle"
@@ -94,7 +94,7 @@
 
                 <button
                     type="button"
-                    class="btn btn-danger btn-sm lot-delete-button"
+                    class="btn btn-danger btn-sm text-white lot-delete-button"
                     data-id="{{ $lot->id }}"
                     data-tag="{{ $lot->lot_tag }}"
                 >

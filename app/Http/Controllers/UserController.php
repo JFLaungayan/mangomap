@@ -54,7 +54,9 @@ class UserController extends Controller
             $query->where('status', $request->status);
         }
 
-        $users = $query->get();
+$users = $query
+    ->paginate(10)
+    ->withQueryString();
 
         if ($request->ajax()) {
             return view('users.partials.user-rows', compact('users'));

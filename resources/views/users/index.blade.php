@@ -3,7 +3,7 @@
 @section('title', 'User Management')
 @section('content')
 
-<div class="container-fluid py-4">
+<div class="users-page container-fluid py-4">
 
     {{-- Page Header --}}
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -13,7 +13,7 @@
         </div>
 
         <a href="{{ route('users.create') }}" class="btn btn-success px-4">
-            <span class="material-icons align-middle" style="font-size: 18px;">
+            <span class="user-create-icon material-icons align-middle">
                 person_add
             </span>
             Create User
@@ -25,7 +25,7 @@
     <div class="card-body p-3">
 <div class="row g-3">
 
-<div class="col-md-6">
+<div class="col-md-4">
     <label class="form-label small fw-semibold">
         Search
     </label>
@@ -76,7 +76,7 @@
     </div>
 
     {{-- Clear --}}
-    <div class="col-md-2 d-flex align-items-end">
+    <div class="col-md-2 d-flex align-items-end ms-md-auto">
         <button
             type="button"
             id="user-clear-button"
@@ -97,12 +97,18 @@
         {{-- Card Header --}}
         <div class="card-body border-bottom">
 
-            <div class="d-flex justify-content-between align-items-center">
+<div class="d-flex justify-content-between align-items-center">
 
-                <div>
-                    <h5 class="fw-bold mb-1">User List</h5>
-                </div>
-            </div>
+    <h5 class="fw-bold mb-0">
+        User List
+    </h5>
+
+    <x-table-pagination
+        :paginator="$users"
+        ajax
+    />
+
+</div>
 
         </div>
 

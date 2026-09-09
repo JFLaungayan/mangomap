@@ -25,7 +25,7 @@ return new class extends Migration
             $table->text('description')
                 ->nullable();
 
-            $table->dateTime('scheduled_at');
+            $table->date('scheduled_date');
 
             $table->enum('status', [
                 'Scheduled',

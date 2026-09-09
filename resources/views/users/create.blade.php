@@ -2,7 +2,7 @@
 @section('title', 'User Management | Create')
 @section('content')
 
-<div class="container py-4">
+<div class="users-page container py-4">
 
 <div class="row justify-content-center">
     <div class="col-lg-7 col-xl-6">
@@ -194,7 +194,7 @@
 
                         <a
                             href="{{ route('users.index') }}"
-                            class="btn btn-secondary"
+                            class="btn btn-sm btn-secondary text-white"
                             id="cancelButton"
                         >
                             Cancel
@@ -202,7 +202,7 @@
 
                         <button
                             type="submit"
-                            class="btn btn-success"
+                            class="btn btn-sm btn-success text-white"
                             id="createButton"
                         >
                             <span id="createButtonText">

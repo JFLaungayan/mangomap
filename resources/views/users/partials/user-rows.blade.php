@@ -42,9 +42,9 @@
 
             <a
                 href="{{ route('users.edit', $user) }}"
-                class="btn btn-sm btn-warning"
+                class="btn btn-sm btn-warning text-white"
             >
-                <span class="material-icons align-middle" style="font-size: 16px;">
+                <span class="user-action-icon material-icons align-middle">
                     edit
                 </span>
                 Edit
@@ -60,9 +60,9 @@
 
                 <button
                     type="submit"
-                    class="btn btn-sm btn-info"
+                    class="btn btn-sm btn-info text-white"
                 >
-                    <span class="material-icons align-middle" style="font-size: 16px;">
+                    <span class="user-action-icon material-icons align-middle">
                         lock_reset
                     </span>
                     Reset Password
@@ -80,9 +80,9 @@
 
                 <button
                     type="submit"
-                    class="btn btn-sm btn-danger"
+                    class="btn btn-sm btn-danger text-white"
                 >
-                    <span class="material-icons align-middle" style="font-size: 16px;">
+                    <span class="user-action-icon material-icons align-middle">
                         delete
                     </span>
                     Delete

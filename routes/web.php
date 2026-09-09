@@ -55,6 +55,18 @@ Route::middleware('auth')->group(function(){
           ->name('activities.show');
      Route::post('/activities', [ActivityController::class, 'store',])
           ->name('activities.store');
+     Route::get('/activities/{activity}/edit', [ActivityController::class, 'edit'])
+          ->name('activities.edit');
+     Route::put('/activities/{activity}', [ActivityController::class, 'update'])
+          ->name('activities.update');
+
+     Route::patch('/activities/{activity}/complete', [ActivityController::class, 'complete'])
+          ->name('activities.complete');
+     Route::patch('/activities/{activity}/cancel', [ActivityController::class, 'cancel'])
+          ->name('activities.cancel');
+
+     Route::delete('/activities/{activity}', [ActivityController::class, 'destroy'])
+          ->name('activities.destroy');
 
      Route::middleware('admin')->group(function(){
           Route::get('/users/create', [UserController::class, 'create'])

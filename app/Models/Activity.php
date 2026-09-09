@@ -12,7 +12,7 @@ class Activity extends Model
         'activity_type',
         'title',
         'description',
-        'scheduled_at',
+        'scheduled_date',
         'status',
         'remarks',
         'created_by',
@@ -21,7 +21,7 @@ class Activity extends Model
     protected function casts(): array
     {
         return [
-            'scheduled_at' => 'datetime',
+            'scheduled_date' => 'date',
         ];
     }
 

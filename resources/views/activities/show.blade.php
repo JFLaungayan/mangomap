@@ -3,150 +3,191 @@
 @section('title', 'Activity Details')
 
 @section('content')
+
 <div class="container-fluid py-4">
 
     <div
-        class="d-flex justify-content-between align-items-center mb-4"
+        class="d-flex justify-content-center align-items-center"
+        style="min-height: calc(100vh - 120px);"
     >
 
-        <div>
-            <h2 class="mb-1">
-                Activity Details
-            </h2>
+        <div
+            class="w-100"
+            style="max-width: 720px;"
+        >
 
-            <p class="text-muted mb-0">
-                View scheduled activity information.
-            </p>
-        </div>
+            <div class="card border-0 shadow-sm rounded-4">
 
-@if (request('from') === 'map')
+                <div class="card-body p-4">
 
-    <a
-        href="{{ route('map.index', [
-            'action' => 'view',
-            'lot' => $activity->lot_id,
-        ]) }}"
-        class="btn btn-outline-secondary"
-    >
-        Back
-    </a>
+                    <div class="row g-4">
 
-@else
+                        {{-- Title --}}
+                        <div class="col-md-6">
 
-    <a
-        href="{{ route('activities.index') }}"
-        class="btn btn-outline-secondary"
-    >
-        Back
-    </a>
+                            <label class="form-label fw-semibold">
+                                Title
+                            </label>
 
-@endif
+                            <input
+                                type="text"
+                                class="form-control"
+                                value="{{ $activity->title }}"
+                                readonly
+                            >
 
-    </div>
+                        </div>
 
-    <div class="card">
 
-        <div class="card-body">
+                        {{-- Status --}}
+                        <div class="col-md-6">
 
-            <div class="row g-4">
+                            <label class="form-label fw-semibold">
+                                Status
+                            </label>
 
-                <div class="col-md-6">
+                            <input
+                                type="text"
+                                class="form-control"
+                                value="{{ $activity->status }}"
+                                readonly
+                            >
 
-                    <label class="form-label fw-semibold">
-                        Activity
-                    </label>
+                        </div>
 
-                    <div>
-                        {{ $activity->title }}
+
+                        {{-- Category --}}
+                        <div class="col-md-6">
+
+                            <label class="form-label fw-semibold">
+                                Category
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                value="{{ $activity->activity_type }}"
+                                readonly
+                            >
+
+                        </div>
+
+
+                        {{-- Scheduled By --}}
+                        <div class="col-md-6">
+
+                            <label class="form-label fw-semibold">
+                                Scheduled By
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                value="{{ $activity->creator?->username ?? 'Unknown' }}"
+                                readonly
+                            >
+
+                        </div>
+
+
+                        {{-- Lot --}}
+                        <div class="col-md-6">
+
+                            <label class="form-label fw-semibold">
+                                Lot
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                value="{{ $activity->lot?->lot_tag ?? 'Deleted Lot' }}"
+                                readonly
+                            >
+
+                        </div>
+
+
+                        {{-- Scheduled Date --}}
+                        <div class="col-md-6">
+
+                            <label class="form-label fw-semibold">
+                                Scheduled Date
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                value="{{ $activity->scheduled_date->format('M d, Y') }}"
+                                readonly
+                            >
+
+                        </div>
+
+
+                        {{-- Description --}}
+                        <div class="col-12">
+
+                            <label class="form-label fw-semibold">
+                                Description
+                            </label>
+
+                            <textarea
+                                class="form-control"
+                                rows="4"
+                                readonly
+                            >{{ $activity->description ?: 'No description.' }}</textarea>
+
+                        </div>
+
                     </div>
 
                 </div>
 
-                <div class="col-md-6">
+            </div>
 
-                    <label class="form-label fw-semibold">
-                        Status
-                    </label>
 
-                    <div>
-                        {{ $activity->status }}
-                    </div>
+            {{-- Actions --}}
+            <div class="d-flex justify-content-end gap-2 mt-3">
 
-                </div>
+                @if (request('from') === 'map')
 
-                <div class="col-md-6">
+                    <a
+                        href="{{ route('map.index', [
+                            'action' => 'view',
+                            'lot' => $activity->lot_id,
+                        ]) }}"
+                        class="btn btn-sm btn-secondary text-white"
+                    >
+                        Back
+                    </a>
 
-                    <label class="form-label fw-semibold">
-                        Activity Type
-                    </label>
+                @else
 
-                    <div>
-                        {{ $activity->activity_type }}
-                    </div>
+                    <a
+                        href="{{ route('activities.index') }}"
+                        class="btn btn-sm btn-secondary text-white"
+                    >
+                        Back
+                    </a>
 
-                </div>
+                @endif
 
-                <div class="col-md-6">
 
-                    <label class="form-label fw-semibold">
-                        Scheduled At
-                    </label>
+                <form
+                    method="POST"
+                    action="{{ route('activities.destroy', $activity) }}"
+                >
+                    @csrf
+                    @method('DELETE')
 
-                    <div>
-                        {{ $activity->scheduled_at->format('M d, Y g:i A') }}
-                    </div>
+                    <button
+                        type="submit"
+                        class="btn btn-sm btn-danger text-white"
+                    >
+                        Delete
+                    </button>
 
-                </div>
-
-                <div class="col-md-6">
-
-                    <label class="form-label fw-semibold">
-                        Lot
-                    </label>
-
-                    <div>
-                        {{ $activity->lot->lot_tag }}
-                        —
-                        {{ $activity->lot->lot_name }}
-                    </div>
-
-                </div>
-
-                <div class="col-md-6">
-
-                    <label class="form-label fw-semibold">
-                        Scheduled By
-                    </label>
-
-                    <div>
-                        {{ $activity->creator?->username ?? 'Unknown' }}
-                    </div>
-
-                </div>
-
-                <div class="col-12">
-
-                    <label class="form-label fw-semibold">
-                        Description
-                    </label>
-
-                    <div>
-                        {{ $activity->description ?: 'No description.' }}
-                    </div>
-
-                </div>
-
-                <div class="col-12">
-
-                    <label class="form-label fw-semibold">
-                        Remarks
-                    </label>
-
-                    <div>
-                        {{ $activity->remarks ?: 'No remarks.' }}
-                    </div>
-
-                </div>
+                </form>
 
             </div>
 

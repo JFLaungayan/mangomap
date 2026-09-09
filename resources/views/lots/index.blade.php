@@ -64,7 +64,7 @@
 
                 {{-- SEARCH --}}
 
-                <div class="col-md-6">
+                <div class="col-md-4">
 
                     <label
                         for="lot-search"
@@ -152,7 +152,7 @@
                 {{-- CLEAR --}}
 
                 <div
-                    class="col-md-2 d-flex align-items-end"
+                    class="col-md-2 d-flex align-items-end ms-md-auto"
                 >
 
                     <button
@@ -179,111 +179,109 @@
     <div
         class="card border-0 shadow-sm rounded-4"
     >
+{{-- ========================= --}}
+{{-- LOT LIST --}}
+{{-- ========================= --}}
 
-        <div class="card-body border-bottom">
+<div class="card border-0 shadow-sm rounded-4">
 
-            <h5 class="fw-bold mb-1">
+    {{-- List Header --}}
+    <div class="card-body border-bottom">
+
+        <div class="d-flex justify-content-between align-items-center">
+
+            <h5 class="fw-bold mb-0">
                 Lot List
             </h5>
 
+            <div id="lot-pagination">
+                <x-table-pagination
+                    :paginator="$lots"
+                    ajax
+                />
+            </div>
+
         </div>
 
+    </div>
 
-        {{-- TABLE --}}
 
-        <div class="table-responsive">
+    {{-- Table --}}
+    <div class="table-responsive">
 
-            <table
-                class="table table-hover align-middle mb-0 lots-table"
+        <table class="table table-hover align-middle mb-0">
+
+            <thead class="table-light">
+
+                <tr>
+
+                    <th class="ps-4">
+                        ID
+                    </th>
+
+                    <th>
+                        Lot Tag
+                    </th>
+
+                    <th>
+                        Lot Name
+                    </th>
+
+                    <th>
+                        Description
+                    </th>
+
+                    <th>
+                        Status
+                    </th>
+
+                    <th class="text-center">
+                        Actions
+                    </th>
+
+                </tr>
+
+            </thead>
+
+
+            {{-- Loading State --}}
+            <tbody
+                id="lot-table-loader"
+                class="d-none"
             >
 
-                <colgroup>
-                    <col class="lots-column-id">
-                    <col class="lots-column-tag">
-                    <col class="lots-column-name">
-                    <col class="lots-column-description">
-                    <col class="lots-column-status">
-                    <col class="lots-column-actions">
-                </colgroup>
+                <tr>
+
+                    <td
+                        colspan="6"
+                        class="text-center py-4"
+                    >
+                        <x-loading
+                            class="justify-content-center"
+                            text="Loading lots..."
+                        />
+                    </td>
+
+                </tr>
+
+            </tbody>
 
 
-                <thead class="table-light">
+            {{-- Lot Rows --}}
+            <tbody
+                id="lot-table-body"
+                data-url="{{ route('lots.index') }}"
+            >
 
-                    <tr>
+                @include('lots.partials.rows')
 
-                        <th class="ps-4">
-                            ID
-                        </th>
+            </tbody>
 
-                        <th>
-                            Lot Tag
-                        </th>
+        </table>
 
-                        <th>
-                            Lot Name
-                        </th>
+    </div>
 
-                        <th>
-                            Description
-                        </th>
-
-                        <th>
-                            Status
-                        </th>
-
-                        <th
-                            class="text-center text-nowrap"
-                        >
-                            Actions
-                        </th>
-
-                    </tr>
-
-                </thead>
-
-
-                {{-- LOADING STATE --}}
-
-                <tbody
-                    id="lot-table-loader"
-                    class="d-none"
-                >
-
-                    <tr>
-
-                        <td
-                            colspan="6"
-                            class="text-center py-4"
-                        >
-
-                            <x-loading
-                                class="justify-content-center"
-                                text="Loading lots..."
-                            />
-
-                        </td>
-
-                    </tr>
-
-                </tbody>
-
-
-                {{-- LOT ROWS --}}
-
-                <tbody
-                    id="lot-table-body"
-                    data-url="{{ route('lots.index') }}"
-                >
-
-                    @include(
-                        'lots.partials.rows'
-                    )
-
-                </tbody>
-
-            </table>
-
-        </div>
+</div>
 
     </div>
 

@@ -4,7 +4,7 @@
 
 @section('content')
 
-<div class="container-fluid">
+<div class="users-page container-fluid py-4">
 
     {{-- Page Header --}}
     <div class="mb-4">
@@ -19,10 +19,9 @@
     <div class="card border-0 shadow-sm mb-4">
         <div class="card-body d-flex align-items-center">
 
-            <div class="rounded-circle bg-success text-white
-                        d-flex align-items-center justify-content-center
-                        me-3"
-                 style="width: 70px; height: 70px; font-size: 28px;">
+                 <div class="user-avatar rounded-circle bg-success text-white
+                       d-flex align-items-center justify-content-center
+                       flex-shrink-0 me-3">
 
                 {{ strtoupper(substr($user->username, 0, 1)) }}
 
@@ -128,7 +127,7 @@
 
             </div>
 
-            <button type="submit" class="btn btn-success">
+            <button type="submit" class="btn btn-sm btn-success text-white">
                 Save Changes
             </button>
 
@@ -166,9 +165,9 @@
 
                 <a
                     href="{{ route('password.change') }}"
-                    class="btn btn-outline-success"
+                    class="btn btn-sm btn-success text-white"
                 >
-                    <span class="material-icons align-middle" style="font-size: 16px;">
+                    <span class="user-action-icon material-icons align-middle">
                         lock
                     </span>
                     Change Password

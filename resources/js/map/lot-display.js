@@ -512,7 +512,7 @@ const formattedDate =
 
 return `
     <a
-        href="/activities/${activity.id}?from=map&lot=${lot.id}"
+        href="/activities/${activity.id}?from=map"
         class="lot-upcoming-activity"
     >
 

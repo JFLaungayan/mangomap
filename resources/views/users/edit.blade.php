@@ -2,7 +2,7 @@
 @section('title', 'User Management | Edit')
 @section('content')
 
-<div class="container-fluid py-4">
+<div class="users-page container-fluid py-4">
 
     <div class="mb-4">
         <h2 class="fw-bold mb-1">Edit User</h2>
@@ -131,14 +131,14 @@
 
                     <a
                         href="{{ route('users.index') }}"
-                        class="btn btn-light"
+                        class="btn btn-sm btn-secondary text-white"
                     >
                         Cancel
                     </a>
 
                     <button
                         type="submit"
-                        class="btn btn-success"
+                        class="btn btn-sm btn-success text-white"
                     >
                         Save Changes
                     </button>
