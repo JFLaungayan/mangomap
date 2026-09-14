@@ -1,4 +1,4 @@
-@foreach($users as $user)
+@forelse($users as $user)
 
     <tr>
 
@@ -38,58 +38,117 @@
 
         </td>
 
-        <td class="text-center">
+<td class="text-center text-nowrap">
 
-            <a
-                href="{{ route('users.edit', $user) }}"
-                class="btn btn-sm btn-warning text-white"
+    <div class="dropdown d-inline-block">
+
+        <button
+            type="button"
+            class="btn btn-sm btn-outline-secondary"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+            aria-label="User actions"
+        >
+            <span
+                class="material-icons align-middle"
+                style="font-size: 20px;"
             >
-                <span class="user-action-icon material-icons align-middle">
-                    edit
-                </span>
-                Edit
-            </a>
+                more_vert
+            </span>
+        </button>
 
-            <form
-                action="{{ route('users.reset-password', $user) }}"
-                method="POST"
-                class="d-inline reset-password-form"
-                data-email="{{ $user->email }}"
-            >
-                @csrf
+        <ul class="dropdown-menu dropdown-menu-end">
 
-                <button
-                    type="submit"
-                    class="btn btn-sm btn-info text-white"
+            {{-- EDIT --}}
+            <li>
+                <a
+                    href="{{ route('users.edit', $user) }}"
+                    class="dropdown-item"
                 >
-                    <span class="user-action-icon material-icons align-middle">
-                        lock_reset
+                    <span
+                        class="material-icons align-middle me-2"
+                        style="font-size: 18px;"
+                    >
+                        edit
                     </span>
-                    Reset Password
-                </button>
-            </form>
 
-            <form
-                action="{{ route('users.delete', $user) }}"
-                method="POST"
-                class="d-inline delete-form"
-                data-email="{{ $user->email }}"
-            >
-                @csrf
-                @method('DELETE')
+                    Edit
+                </a>
+            </li>
 
-                <button
-                    type="submit"
-                    class="btn btn-sm btn-danger text-white"
+
+            {{-- RESET PASSWORD --}}
+            <li>
+                <form
+                    action="{{ route('users.reset-password', $user) }}"
+                    method="POST"
+                    class="reset-password-form"
+                    data-email="{{ $user->email }}"
                 >
-                    <span class="user-action-icon material-icons align-middle">
-                        delete
-                    </span>
-                    Delete
-                </button>
-            </form>
-        </td>
+                    @csrf
+
+                    <button
+                        type="submit"
+                        class="dropdown-item user-reset-password-button"
+                    >
+                        <span
+                            class="material-icons align-middle me-2"
+                            style="font-size: 18px;"
+                        >
+                            lock_reset
+                        </span>
+
+                        Reset Password
+                    </button>
+                </form>
+            </li>
+
+
+            <li>
+                <hr class="dropdown-divider">
+            </li>
+
+
+            {{-- DELETE --}}
+            <li>
+                <form
+                    action="{{ route('users.delete', $user) }}"
+                    method="POST"
+                    class="delete-form"
+                    data-email="{{ $user->email }}"
+                >
+                    @csrf
+                    @method('DELETE')
+
+                    <button
+                        type="submit"
+                        class="dropdown-item text-danger user-delete-button"
+                    >
+                        <span
+                            class="material-icons align-middle me-2"
+                            style="font-size: 18px;"
+                        >
+                            delete
+                        </span>
+
+                        Delete
+                    </button>
+                </form>
+            </li>
+
+        </ul>
+
+    </div>
+
+</td>
 
     </tr>
 
-@endforeach
+@empty
+
+    <x-table-empty
+        :colspan="6"
+        message="No users found."
+    />
+
+@endforelse

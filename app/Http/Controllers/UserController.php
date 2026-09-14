@@ -59,7 +59,13 @@ $users = $query
     ->withQueryString();
 
         if ($request->ajax()) {
-            return view('users.partials.user-rows', compact('users'));
+            return response()->json([
+                'html' => view('users.partials.user-rows', compact('users'))->render(),
+                'pagination' => view('components.table-pagination', [
+                    'paginator' => $users,
+                    'ajax' => true,
+                ])->render(),
+            ]);
         }
 
         return view('users.index', compact('users'));

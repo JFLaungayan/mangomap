@@ -352,3 +352,14 @@
     position: relative;
 }
 }
+
+.dropdown-item.lot-delete-button:hover,
+.dropdown-item.lot-delete-button:focus {
+    background-color: #dc3545;
+    color: #fff !important;
+}
+
+.dropdown-item.lot-delete-button:hover .material-icons,
+.dropdown-item.lot-delete-button:focus .material-icons {
+    color: #fff !important;
+}

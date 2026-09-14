@@ -9,195 +9,252 @@
     class="container-fluid py-4"
 >
 
-    {{-- Page Header --}}
-    <div class="d-flex justify-content-between align-items-center mb-4">
 
-        <div>
-            <h2 class="fw-bold mb-1">
-                Activity Scheduling
-            </h2>
+{{-- Activity Controls --}}
+<div class="card border-0 shadow-sm rounded-4 mb-4">
 
-            <p class="text-muted mb-0">
-                Manage scheduled activities for mango lots.
-            </p>
-        </div>
+    <div class="card-body p-3">
 
-        <a
-            href="{{ route('activities.create') }}"
-            class="btn btn-success px-4"
-            id="schedule-activity-button"
+        <div
+            class="d-flex justify-content-between align-items-center gap-3 flex-wrap"
         >
-            <span
-                class="material-icons align-middle"
-                style="font-size: 18px;"
-            >
-                event
-            </span>
 
-            Schedule Activity
-        </a>
+            {{-- Left: Search + Filters + Create --}}
+            <div class="d-flex align-items-center gap-2 flex-wrap">
 
-    </div>
+                <input
+                    type="search"
+                    id="activity-search"
+                    class="form-control"
+                    style="width: 320px;"
+                    placeholder="Search activity or lot..."
+                    value="{{ $search }}"
+                >
 
-
-    {{-- Status Tabs --}}
-    <div
-    class="d-flex gap-2 mb-4"
-    id="activity-status-tabs"
->
-
-    <button
-        type="button"
-        class="btn activity-status-button
-            {{ $status === 'Scheduled'
-                ? 'btn-success'
-                : 'btn-outline-success' }}"
-        data-status="Scheduled"
-    >
-        Scheduled
-    </button>
-
-    <button
-        type="button"
-        class="btn activity-status-button
-            {{ $status === 'Completed'
-                ? 'btn-success'
-                : 'btn-outline-success' }}"
-        data-status="Completed"
-    >
-        Completed
-    </button>
-
-    <button
-        type="button"
-        class="btn activity-status-button
-            {{ $status === 'Cancelled'
-                ? 'btn-success'
-                : 'btn-outline-success' }}"
-        data-status="Cancelled"
-    >
-        Cancelled
-    </button>
-
-</div>  
-
-
-    {{-- Search & Filters --}}
-    <div class="card border-0 shadow-sm rounded-4 mb-4">
-
-        <div class="card-body p-3">
-
-            <div class="row g-3">
-
-                <div class="col-md-4">
-
-                    <label class="form-label small fw-semibold">
-                        Search
-                    </label>
-
-                    <input
-                        type="search"
-                        id="activity-search"
-                        class="form-control"
-                        placeholder="Search activity or lot..."
-                        value="{{ $search }}"
-                    >
-
-                </div>
-
-
-                <div class="col-md-2">
-
-                    <label class="form-label small fw-semibold">
-                        Lot
-                    </label>
-
-<select
-    id="activity-lot"
-    class="form-select"
->
-    <option value="">
-        All Lots
-    </option>
-
-    @foreach ($lots as $lot)
-
-        <option value="{{ $lot->id }}">
-            {{ $lot->lot_tag }}
-        </option>
-
-    @endforeach
-
-</select>
-
-                </div>
-
-
-                <div class="col-md-2">
-
-                    <label class="form-label small fw-semibold">
-                        Activity Type
-                    </label>
-
-<select
-    id="activity-type"
-    class="form-select"
->
-    <option value="">
-        All Types
-    </option>
-
-    @foreach ($activityTypes as $type)
-
-        <option value="{{ $type }}">
-            {{ $type }}
-        </option>
-
-    @endforeach
-
-</select>
-
-                </div>
-
-
-                <div class="col-md-2">
-
-                    <label class="form-label small fw-semibold">
-                        Date
-                    </label>
-
-                    <input
-                        type="date"
-                        id="activity-date"
-                        class="form-control"
-                    >
-
-                </div>
-
-
-                <div class="col-md-2 d-flex align-items-end">
+                <div class="dropdown">
 
                     <button
                         type="button"
-                        id="activity-clear-button"
-                        class="btn btn-secondary w-100"
+                        class="btn btn-outline-secondary dropdown-toggle px-3"
+                        data-bs-toggle="dropdown"
+                        data-bs-auto-close="outside"
+                        aria-expanded="false"
                     >
                         <span
-                            class="material-icons align-middle"
-                            style="font-size: 16px;"
+                            class="material-icons align-middle me-1"
+                            style="font-size: 18px;"
                         >
-                            clear
+                            filter_list
                         </span>
-                        Clear
+
+                        Filters
                     </button>
 
+                    <div
+                        class="dropdown-menu dropdown-menu-start p-3 shadow"
+                        style="width: 320px;"
+                    >
+
+                        <div class="mb-3">
+
+                            <label
+                                for="activity-lot"
+                                class="form-label small fw-semibold"
+                            >
+                                Lot
+                            </label>
+
+                            <select
+                                id="activity-lot"
+                                class="form-select"
+                            >
+                                <option value="">
+                                    All Lots
+                                </option>
+
+                                @foreach ($lots as $lot)
+
+                                    <option value="{{ $lot->id }}">
+                                        {{ $lot->lot_tag }}
+                                    </option>
+
+                                @endforeach
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="mb-3">
+
+                            <label
+                                for="activity-type"
+                                class="form-label small fw-semibold"
+                            >
+                                Activity Type
+                            </label>
+
+                            <select
+                                id="activity-type"
+                                class="form-select"
+                            >
+                                <option value="">
+                                    All Types
+                                </option>
+
+                                @foreach ($activityTypes as $type)
+
+                                    <option value="{{ $type }}">
+                                        {{ $type }}
+                                    </option>
+
+                                @endforeach
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="mb-3">
+
+                            <label
+                                for="activity-date"
+                                class="form-label small fw-semibold"
+                            >
+                                Specific Date
+                            </label>
+
+                            <input
+                                type="date"
+                                id="activity-date"
+                                class="form-control"
+                            >
+
+                        </div>
+
+
+                        <div class="mb-3">
+
+                            <label class="form-label small fw-semibold">
+                                Quick Date
+                            </label>
+
+                            <div class="d-flex flex-wrap gap-2">
+
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-outline-success activity-date-filter"
+                                    data-date-filter="today"
+                                >
+                                    Today
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-outline-success activity-date-filter"
+                                    data-date-filter="next7"
+                                >
+                                    Next 7 Days
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-outline-success activity-date-filter"
+                                    data-date-filter="month"
+                                >
+                                    This Month
+                                </button>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="d-flex justify-content-end gap-2">
+
+                            <button
+                                type="button"
+                                id="activity-clear-button"
+                                class="btn btn-secondary"
+                            >
+                                Clear
+                            </button>
+
+                            <button
+                                type="button"
+                                id="activity-apply-filter"
+                                class="btn btn-success"
+                            >
+                                Apply
+                            </button>
+
+                        </div>
+                    </div>
+
                 </div>
+
+            </div>
+                        <a
+                            href="{{ route('activities.create') }}"
+                            class="btn btn-success px-3"
+                            id="schedule-activity-button"
+                        >
+                            <span
+                                class="material-icons align-middle me-1"
+                                style="font-size: 18px;"
+                            >
+                                event
+                            </span>
+
+                            Schedule Activity
+                        </a>
+
+            {{-- Right: Status Tabs --}}
+            <div
+                class="d-flex gap-2 ms-auto"
+                id="activity-status-tabs"
+            >
+
+<button
+    type="button"
+    class="btn activity-status-button
+        {{ $status === 'Scheduled'
+            ? 'btn-secondary'
+            : 'btn-outline-secondary' }}"
+    data-status="Scheduled"
+>
+    Scheduled
+</button>
+
+<button
+    type="button"
+    class="btn activity-status-button
+        {{ $status === 'Completed'
+            ? 'btn-secondary'
+            : 'btn-outline-secondary' }}"
+    data-status="Completed"
+>
+    Completed
+</button>
+
+<button
+    type="button"
+    class="btn activity-status-button
+        {{ $status === 'Cancelled'
+            ? 'btn-secondary'
+            : 'btn-outline-secondary' }}"
+    data-status="Cancelled"
+>
+    Cancelled
+</button>
 
             </div>
 
         </div>
 
     </div>
+
+</div>
 
 
     {{-- Activity List Card --}}
@@ -266,13 +323,29 @@
                 </thead>
 
 
-                <tbody
-                    id="activity-table-body"
-                    data-url="{{ route('activities.index') }}"
-                >
-                    @include('activities.partials.rows')
-                </tbody>
+<tbody
+    id="activity-table-loader"
+    class="d-none"
+>
+    <tr>
+        <td
+            colspan="7"
+            class="text-center py-4"
+        >
+            <x-loading
+                class="justify-content-center"
+                text="Loading activities..."
+            />
+        </td>
+    </tr>
+</tbody>
 
+<tbody
+    id="activity-table-body"
+    data-url="{{ route('activities.index') }}"
+>
+    @include('activities.partials.rows')
+</tbody>
             </table>
 
         </div>

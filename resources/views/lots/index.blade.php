@@ -10,166 +10,154 @@
     data-url="{{ route('lots.index') }}"
 >
 
-    {{-- ========================= --}}
-    {{-- PAGE HEADER --}}
-    {{-- ========================= --}}
 
-    <div
-        class="d-flex justify-content-between align-items-center mb-4"
-    >
 
-        <div>
+{{-- Search & Filters --}}
+<div class="card border-0 shadow-sm rounded-4 mb-4">
 
-            <h2 class="fw-bold mb-1">
-                Lot Management
-            </h2>
+    <div class="card-body p-3">
 
-            <p class="text-muted mb-0">
-                Manage mango lots and their information.
-            </p>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
 
-        </div>
-
-        <a
-            href="{{ url('/map') }}?action=create"
-            class="btn btn-success px-4"
-        >
-
-            <span
-                class="material-icons align-middle"
-                style="font-size: 18px;"
+            {{-- Search --}}
+            <input
+                type="search"
+                id="lot-search"
+                class="form-control"
+                style="width: 320px;"
+                placeholder="Search lot tag or lot name..."
             >
-                add_location_alt
-            </span>
-
-            Create Lot
-
-        </a>
-
-    </div>
 
 
-    {{-- ========================= --}}
-    {{-- SEARCH & FILTERS --}}
-    {{-- ========================= --}}
+            {{-- Filter Dropdown --}}
+            <div class="dropdown">
 
-    <div
-        class="card border-0 shadow-sm rounded-4 mb-4"
-    >
-
-        <div class="card-body p-3">
-
-            <div class="row g-3">
-
-
-                {{-- SEARCH --}}
-
-                <div class="col-md-4">
-
-                    <label
-                        for="lot-search"
-                        class="form-label small fw-semibold"
+                <button
+                    type="button"
+                    class="btn btn-outline-secondary dropdown-toggle px-3"
+                    data-bs-toggle="dropdown"
+                    data-bs-auto-close="outside"
+                    aria-expanded="false"
+                >
+                    <span
+                        class="material-icons align-middle me-1"
+                        style="font-size: 18px;"
                     >
-                        Search
-                    </label>
+                        filter_list
+                    </span>
 
-                    <input
-                        type="text"
-                        id="lot-search"
-                        class="form-control"
-                        placeholder="Search lot tag or lot name..."
-                    >
+                    Filters
+                </button>
 
-                </div>
-
-
-                {{-- STATUS --}}
-
-                <div class="col-md-2">
-
-                    <label
-                        for="lot-status"
-                        class="form-label small fw-semibold"
-                    >
-                        Status
-                    </label>
-
-                    <select
-                        id="lot-status"
-                        class="form-select"
-                    >
-
-                        <option value="">
-                            All
-                        </option>
-
-                        <option value="Active">
-                            Active
-                        </option>
-
-                        <option value="Inactive">
-                            Inactive
-                        </option>
-
-                    </select>
-
-                </div>
-
-
-                {{-- ORDER BY --}}
-
-                <div class="col-md-2">
-
-                    <label
-                        for="lot-sort"
-                        class="form-label small fw-semibold"
-                    >
-                        Order By
-                    </label>
-
-                    <select
-                        id="lot-sort"
-                        class="form-select"
-                    >
-
-                        <option value="">
-                            Default (ID)
-                        </option>
-
-                        <option value="asc">
-                            Lot Tag: A - Z
-                        </option>
-
-                        <option value="desc">
-                            Lot Tag: Z - A
-                        </option>
-
-                    </select>
-
-                </div>
-
-
-                {{-- CLEAR --}}
 
                 <div
-                    class="col-md-2 d-flex align-items-end ms-md-auto"
+                    class="dropdown-menu dropdown-menu-start p-3 shadow"
+                    style="width: 300px;"
                 >
 
-                    <button
-                        type="button"
-                        id="lot-clear-button"
-                        class="btn btn-secondary w-100"
-                    >
-                        Clear
-                    </button>
+                    <div class="mb-3">
+
+                        <label
+                            for="lot-status"
+                            class="form-label small fw-semibold"
+                        >
+                            Status
+                        </label>
+
+                        <select
+                            id="lot-status"
+                            class="form-select"
+                        >
+                            <option value="">
+                                All
+                            </option>
+
+                            <option value="Active">
+                                Active
+                            </option>
+
+                            <option value="Inactive">
+                                Inactive
+                            </option>
+                        </select>
+
+                    </div>
+
+
+                    <div class="mb-3">
+
+                        <label
+                            for="lot-sort"
+                            class="form-label small fw-semibold"
+                        >
+                            Order By
+                        </label>
+
+                        <select
+                            id="lot-sort"
+                            class="form-select"
+                        >
+                            <option value="">
+                                Default (ID)
+                            </option>
+
+                            <option value="asc">
+                                Lot Tag: A - Z
+                            </option>
+
+                            <option value="desc">
+                                Lot Tag: Z - A
+                            </option>
+                        </select>
+
+                    </div>
+
+
+                    <div class="d-flex justify-content-end gap-2">
+
+                        <button
+                            type="button"
+                            id="lot-clear-button"
+                            class="btn btn-secondary"
+                        >
+                            Clear
+                        </button>
+
+                        <button
+                            type="button"
+                            id="lot-apply-filter"
+                            class="btn btn-success"
+                        >
+                            Apply
+                        </button>
+
+                    </div>
 
                 </div>
 
             </div>
 
+
+            {{-- Create Lot --}}
+            <a
+                href="{{ url('/map') }}?action=create"
+                class="btn btn-success px-3"
+            >
+                <span
+                    class="material-icons align-middle me-1"
+                    style="font-size: 18px;"
+                >
+                    add_location_alt
+                </span>
+
+                Create Lot
+            </a>
+
         </div>
 
     </div>
+
+</div>
 
 
     {{-- ========================= --}}

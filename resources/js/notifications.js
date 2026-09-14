@@ -343,3 +343,31 @@ document.addEventListener('submit', function (event) {
 });
 
 });
+
+window.showErrorNotification = function (
+    message
+) {
+
+    Swal.fire({
+        toast: true,
+        position: 'top-end',
+
+        icon: 'error',
+
+        title: message,
+
+        showConfirmButton: false,
+
+        timer: 4000,
+        timerProgressBar: true,
+
+        showClass: {
+            popup: ''
+        },
+
+        hideClass: {
+            popup: ''
+        }
+    });
+
+};

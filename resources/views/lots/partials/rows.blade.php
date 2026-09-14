@@ -45,86 +45,112 @@
 
         </td>
 
+{{-- ACTIONS --}}
+<td class="text-center text-nowrap">
 
-        {{-- ACTIONS --}}
-        <td class="text-center text-nowrap">
+    <div class="dropdown d-inline-block">
+
+        <button
+            type="button"
+            class="btn btn-sm btn-outline-secondary"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+            aria-label="Lot actions"
+        >
+            <span
+                class="material-icons align-middle"
+                style="font-size: 20px;"
+            >
+                more_vert
+            </span>
+        </button>
+
+        <ul class="dropdown-menu dropdown-menu-end">
 
             {{-- VIEW --}}
-<a
-    href="{{ route('map.index', [
-        'lot' => $lot->id,
-        'action' => 'view',
-        'from' => 'lots',
-    ]) }}"
-    class="btn btn-info btn-sm text-white"
->
-                <span
-                    class="material-icons align-middle"
-                    style="font-size: 16px;"
+            <li>
+                <a
+                    href="{{ route('map.index', [
+                        'lot' => $lot->id,
+                        'action' => 'view',
+                        'from' => 'lots',
+                    ]) }}"
+                    class="dropdown-item"
                 >
-                    visibility
-                </span>
+                    <span
+                        class="material-icons align-middle me-2"
+                        style="font-size: 18px;"
+                    >
+                        visibility
+                    </span>
 
-                View
-            </a>
+                    View
+                </a>
+            </li>
 
 
             {{-- EDIT --}}
-<a
-    href="{{ route('map.index', [
-        'lot' => $lot->id,
-        'action' => 'edit',
-        'from' => 'lots',
-    ]) }}"
-    class="btn btn-warning btn-sm text-white"
->
-                <span
-                    class="material-icons align-middle"
-                    style="font-size: 16px;"
-                >
-                    edit
-                </span>
-
-                Edit
-            </a>
-
-
-            {{-- DELETE --}}
-            @if(auth()->user()->role === 'Admin')
-
-                <button
-                    type="button"
-                    class="btn btn-danger btn-sm text-white lot-delete-button"
-                    data-id="{{ $lot->id }}"
-                    data-tag="{{ $lot->lot_tag }}"
+            <li>
+                <a
+                    href="{{ route('map.index', [
+                        'lot' => $lot->id,
+                        'action' => 'edit',
+                        'from' => 'lots',
+                    ]) }}"
+                    class="dropdown-item"
                 >
                     <span
-                        class="material-icons align-middle"
-                        style="font-size: 16px;"
+                        class="material-icons align-middle me-2"
+                        style="font-size: 18px;"
                     >
-                        delete
+                        edit
                     </span>
 
-                    Delete
-                </button>
+                    Edit
+                </a>
+            </li>
+
+
+            @if(auth()->user()->role === 'Admin')
+
+                <li>
+                    <hr class="dropdown-divider">
+                </li>
+
+                {{-- DELETE --}}
+                <li>
+                    <button
+                        type="button"
+                        class="dropdown-item text-danger lot-delete-button"
+                        data-id="{{ $lot->id }}"
+                        data-tag="{{ $lot->lot_tag }}"
+                    >
+                        <span
+                            class="material-icons align-middle me-2"
+                            style="font-size: 18px;"
+                        >
+                            delete
+                        </span>
+
+                        Delete
+                    </button>
+                </li>
 
             @endif
 
-        </td>
+        </ul>
+
+    </div>
+
+</td>
 
     </tr>
 
 @empty
 
-    <tr>
-
-        <td
-            colspan="6"
-            class="text-center text-muted py-4"
-        >
-            No lots found.
-        </td>
-
-    </tr>
+    <x-table-empty
+        :colspan="6"
+        message="No lots found."
+    />
 
 @endforelse

@@ -37,76 +37,136 @@
             {{ $activity->creator?->username ?? 'Deleted User' }}
         </td>
 
-        <td class="text-center">
+  <td class="text-center text-nowrap">
 
-            <div class="d-inline-flex gap-2">
+    <div class="dropdown d-inline-block">
 
+        <button
+            type="button"
+            class="btn btn-sm btn-outline-secondary"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+            aria-label="Activity actions"
+        >
+            <span
+                class="material-icons align-middle"
+                style="font-size: 20px;"
+            >
+                more_vert
+            </span>
+        </button>
+
+        <ul class="dropdown-menu dropdown-menu-end">
+
+            {{-- VIEW --}}
+            <li>
                 <a
                     href="{{ route('activities.show', [
                         'activity' => $activity,
                         'from' => 'activities',
                     ]) }}"
-                    class="btn btn-sm btn-primary text-white"
+                    class="dropdown-item"
                 >
+                    <span
+                        class="material-icons align-middle me-2"
+                        style="font-size: 18px;"
+                    >
+                        visibility
+                    </span>
+
                     View
                 </a>
+            </li>
 
+
+            {{-- EDIT --}}
+            <li>
                 <a
                     href="{{ route('activities.edit', [
                         'activity' => $activity,
                         'from' => 'activities',
                     ]) }}"
-                    class="btn btn-sm btn-info text-white"
+                    class="dropdown-item"
                 >
+                    <span
+                        class="material-icons align-middle me-2"
+                        style="font-size: 18px;"
+                    >
+                        edit
+                    </span>
+
                     Edit
                 </a>
+            </li>
 
-                @if ($activity->status === 'Scheduled')
 
+            @if ($activity->status === 'Scheduled')
+
+                <li>
+                    <hr class="dropdown-divider">
+                </li>
+
+
+                {{-- COMPLETE --}}
+                <li>
                     <button
                         type="button"
-                        class="btn btn-sm btn-success text-white activity-complete-button"
+                        class="dropdown-item text-success activity-complete-button"
                         data-activity-id="{{ $activity->id }}"
                         data-activity-title="{{ $activity->title }}"
                     >
+                        <span
+                            class="material-icons align-middle me-2"
+                            style="font-size: 18px;"
+                        >
+                            check_circle
+                        </span>
+
                         Complete
                     </button>
+                </li>
 
+
+                {{-- CANCEL --}}
+                <li>
                     <form
                         method="POST"
                         action="{{ route('activities.cancel', $activity) }}"
-                        class="d-inline"
                     >
                         @csrf
                         @method('PATCH')
 
                         <button
                             type="submit"
-                            class="btn btn-sm btn-secondary text-white"
+                            class="dropdown-item text-danger activity-cancel-button"
                         >
+                            <span
+                                class="material-icons align-middle me-2"
+                                style="font-size: 18px;"
+                            >
+                                cancel
+                            </span>
+
                             Cancel
                         </button>
                     </form>
+                </li>
 
-                @endif
+            @endif
 
-            </div>
+        </ul>
 
-        </td>
+    </div>
+
+</td>
 
     </tr>
 
 @empty
 
-    <tr>
-
-        <td
-            colspan="7"
-            class="text-center text-muted py-5"
-        >
-            No activities found.
-        </td>
-
-    </tr>
+    <x-table-empty
+        :colspan="7"
+        message="No activities found."
+    />
 
 @endforelse

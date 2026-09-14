@@ -17,7 +17,21 @@
                         action="{{ route('activities.store') }}"
                     >
                         @csrf
+@if (request('from') === 'map')
 
+    <input
+        type="hidden"
+        name="from"
+        value="map"
+    >
+
+    <input
+        type="hidden"
+        name="return_lot"
+        value="{{ request('lot') }}"
+    >
+
+@endif
 @if ($selectedLot)
 
     <input
@@ -186,12 +200,19 @@
 
                         <div class="d-flex justify-content-end gap-2">
 
-                            <a
-                                href="{{ route('activities.index') }}"
-                                class="btn btn-sm btn-secondary text-white"
-                            >
-                                Cancel
-                            </a>
+<a
+    href="{{
+        request('from') === 'map'
+            ? route('map.index', [
+                'action' => 'view',
+                'lot' => request('lot'),
+            ])
+            : route('activities.index')
+    }}"
+    class="btn btn-sm btn-secondary text-white"
+>
+    Cancel
+</a>
 
                             <button
                                 type="submit"

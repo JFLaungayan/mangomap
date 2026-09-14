@@ -12,3 +12,42 @@
 .users-page .user-create-icon {
     font-size: 18px;
 }
+
+.dropdown-menu .dropdown-item:hover,
+.dropdown-menu .dropdown-item:focus {
+    background-color: #dfe3e6;
+    color: #212529;
+}
+
+.dropdown-menu .dropdown-item:hover .material-icons,
+.dropdown-menu .dropdown-item:focus .material-icons {
+    color: inherit;
+}
+
+
+/* RESET PASSWORD */
+
+.dropdown-item.user-reset-password-button:hover,
+.dropdown-item.user-reset-password-button:focus {
+    background-color: #0dcaf0;
+    color: #fff !important;
+}
+
+.dropdown-item.user-reset-password-button:hover .material-icons,
+.dropdown-item.user-reset-password-button:focus .material-icons {
+    color: #fff !important;
+}
+
+
+/* DELETE */
+
+.dropdown-item.user-delete-button:hover,
+.dropdown-item.user-delete-button:focus {
+    background-color: #dc3545;
+    color: #fff !important;
+}
+
+.dropdown-item.user-delete-button:hover .material-icons,
+.dropdown-item.user-delete-button:focus .material-icons {
+    color: #fff !important;
+}

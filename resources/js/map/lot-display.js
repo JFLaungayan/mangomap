@@ -40,6 +40,62 @@
             'lot-upcoming-activities'
         );
 
+        const lotPanelTabs =
+            document.querySelectorAll(
+                '.lot-panel-tab'
+            );
+
+        const lotTabContents =
+            document.querySelectorAll(
+                '.lot-tab-content'
+            );
+
+            const setLotPanelTab = (
+                tabName
+            ) => {
+
+                lotPanelTabs.forEach(
+                    tab => {
+
+                        tab.classList.toggle(
+                            'active',
+                            tab.dataset.lotTab ===
+                                tabName
+                        );
+
+                    }
+                );
+
+                lotTabContents.forEach(
+                    content => {
+
+                        content.classList.toggle(
+                            'active',
+                            content.id ===
+                                `lot-tab-${tabName}`
+                        );
+
+                    }
+                );
+
+            };
+
+            lotPanelTabs.forEach(
+                tab => {
+
+                    tab.addEventListener(
+                        'click',
+                        () => {
+
+                            setLotPanelTab(
+                                tab.dataset.lotTab
+                            );
+
+                        }
+                    );
+
+                }
+            );
         // =========================
         // SHOW EXISTING LOT BORDERS
         // =========================
@@ -390,28 +446,6 @@
         };
 
         // =========================
-        // LOT DETAILS EDIT MODE
-        // =========================
-
-        const setLotDetailsEditing = (
-            editing
-        ) => {
-
-            viewLotTag.disabled =
-                !editing;
-
-            viewLotName.disabled =
-                !editing;
-
-            viewLotDescription.disabled =
-                !editing;
-
-            viewLotStatus.disabled =
-                !editing;
-
-        };
-
-        // =========================
     // SHOW SELECTED LOT
     // =========================
 
@@ -462,18 +496,28 @@
             if (!viewLotDetailsPanel) {
                 return;
             }
+viewLotTag.textContent =
+    lot.lot_tag ?? '';
 
-            viewLotTag.value =
-                lot.lot_tag ?? '';
+viewLotName.textContent =
+    lot.lot_name ?? '';
 
-            viewLotName.value =
-                lot.lot_name ?? '';
+viewLotDescription.textContent =
+    lot.description?.trim() ||
+    'No description provided.';
 
-            viewLotDescription.value =
-                lot.description ?? '';
+viewLotStatus.textContent =
+    lot.status ?? '';
 
-            viewLotStatus.value =
-                lot.status;
+viewLotStatus.classList.toggle(
+    'is-active',
+    lot.status === 'Active'
+);
+
+viewLotStatus.classList.toggle(
+    'is-inactive',
+    lot.status === 'Inactive'
+);
     if (lotUpcomingActivities) {
 
         const activities =
@@ -494,45 +538,70 @@
                     .map(
                         activity => {
 
-                            const scheduledAt =
-                                new Date(
-                                    activity.scheduled_at
-                                );
-
-const formattedDate =
-    scheduledAt.toLocaleString(
-        undefined,
-        {
-            month: 'short',
-            day: 'numeric',
-            hour: 'numeric',
-            minute: '2-digit'
-        }
+const scheduledDate =
+    new Date(
+        `${activity.scheduled_date}T00:00:00`
     );
 
+const formattedDate =
+    new Date(
+        `${activity.scheduled_date}T00:00:00`
+    ).toLocaleDateString();
+
 return `
-    <a
-        href="/activities/${activity.id}?from=map"
+    <div
         class="lot-upcoming-activity"
+        data-activity-id="${activity.id}"
     >
 
-        <div class="lot-upcoming-activity-main">
+        <div class="lot-upcoming-activity-header">
 
-            <div class="lot-upcoming-activity-title">
+            <a
+                href="/activities/${activity.id}?from=map&lot=${lot.id}"
+                class="lot-upcoming-activity-title"
+            >
                 ${activity.title}
+            </a>
+
+            <div class="lot-upcoming-activity-buttons">
+
+                <button
+                    type="button"
+                    class="btn btn-success lot-activity-button activity-complete-button"
+                    data-activity-id="${activity.id}"
+                >
+                    <span class="material-icons">
+                        check
+                    </span>
+
+                    Complete
+                </button>
+
+                <button
+                    type="button"
+                    class="btn btn-danger lot-activity-button activity-cancel-button"
+                    data-activity-id="${activity.id}"
+                >
+                    <span class="material-icons">
+                        close
+                    </span>
+
+                    Cancel
+                </button>
+
             </div>
 
-            <div class="lot-upcoming-activity-date">
-                ${formattedDate}
-            </div>
+        </div>
 
+        <div class="lot-upcoming-activity-date">
+            ${formattedDate}
         </div>
 
         <div class="lot-upcoming-activity-type">
             ${activity.activity_type}
         </div>
 
-    </a>
+    </div>
 `;
 
                         }
@@ -543,31 +612,30 @@ return `
 
     }
 
-            setLotDetailsEditing(
-                false
-            );
-
+setLotPanelTab(
+    'details'
+);
             viewLotDetailsPanel.style.display =
                 'flex';
 
         };
 
-    return {
-        loadExistingLots,
-        showExistingLotBorders,
-        hideExistingLotBorders,
-        showSelectedLot,
-        deselectLot,
-        showLotDetails,
-        setLotDetailsEditing,
+return {
+    loadExistingLots,
+    showExistingLotBorders,
+    hideExistingLotBorders,
+    showSelectedLot,
+    deselectLot,
+    showLotDetails,
+    setLotPanelTab,
 
-        elements: {
-            viewLotDetailsPanel,
-            viewLotTag,
-            viewLotName,
-            viewLotDescription,
-            viewLotStatus
-        }
-    };
+    elements: {
+        viewLotDetailsPanel,
+        viewLotTag,
+        viewLotName,
+        viewLotDescription,
+        viewLotStatus
+    }
+};
 
     };

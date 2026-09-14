@@ -21,22 +21,5 @@ export const hideLoader =
     };
 
 
-// =========================
-// PAGE LOADER
-// =========================
-
-window.addEventListener(
-    'load',
-    () => {
-
-        const pageLoader =
-            document.getElementById(
-                'page-loader'
-            );
-
-        hideLoader(
-            pageLoader
-        );
-
-    }
-);
+// Full-page recovery lives in public/js/page-loader.js, loaded independently
+// so a failed application import cannot leave the page blocked.

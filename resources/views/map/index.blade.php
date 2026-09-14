@@ -6,159 +6,230 @@
 
 <div id="map">
 
-    {{-- ========================= --}}
-    {{-- CREATE LOT DETAILS PANEL --}}
-    {{-- ========================= --}}
+{{-- ========================= --}}
+{{-- CREATE LOT DETAILS PANEL --}}
+{{-- ========================= --}}
 
-    <div
-        id="lot-details-panel"
-        class="lot-details-panel"
-    >
+{{-- ========================= --}}
+{{-- CREATE LOT DETAILS PANEL --}}
+{{-- ========================= --}}
 
-        <div class="lot-details-header">
+<div
+    id="lot-details-panel"
+    class="lot-details-panel"
+    style="display: none;"
+>
 
-            <div>
-                <h5 class="mb-1 fw-bold">
-                    Create Lot
-                </h5>
+    <div class="lot-details-body create-lot-body">
 
-                <small class="text-muted">
-                    Enter the details for this lot
-                </small>
-            </div>
+        <div class="mb-3">
+
+            <label
+                for="lot-tag"
+                class="form-label fw-semibold"
+            >
+                Lot Tag
+            </label>
+
+            <input
+                type="text"
+                id="lot-tag"
+                class="form-control"
+                placeholder="e.g. 1B"
+            >
 
         </div>
 
-        <div class="lot-details-body">
 
-            <div class="mb-3">
+        <div class="mb-3">
 
-                <label
-                    for="lot-tag"
-                    class="form-label fw-semibold"
-                >
-                    Lot Tag
-                </label>
+            <label
+                for="lot-name"
+                class="form-label fw-semibold"
+            >
+                Lot Name
+            </label>
 
-                <input
-                    type="text"
-                    id="lot-tag"
-                    class="form-control"
-                    placeholder="e.g. 1B"
-                >
+            <input
+                type="text"
+                id="lot-name"
+                class="form-control"
+                placeholder="Enter lot name"
+            >
 
-            </div>
-
-            <div class="mb-3">
-
-                <label
-                    for="lot-name"
-                    class="form-label fw-semibold"
-                >
-                    Lot Name
-                </label>
-
-                <input
-                    type="text"
-                    id="lot-name"
-                    class="form-control"
-                    placeholder="Enter lot name"
-                >
-
-            </div>
-
-            <div class="mb-3">
-
-                <label
-                    for="lot-description"
-                    class="form-label fw-semibold"
-                >
-                    Description
-                </label>
-
-                <textarea
-                    id="lot-description"
-                    class="form-control"
-                    rows="3"
-                    placeholder="Enter lot description"
-                ></textarea>
-
-            </div>
-
-            <div class="mb-3">
-
-                <label
-                    for="lot-status"
-                    class="form-label fw-semibold"
-                >
-                    Status
-                </label>
-
-                <select
-                    id="lot-status"
-                    class="form-select"
-                >
-                    <option value="Active">
-                        Active
-                    </option>
-
-                    <option value="Inactive">
-                        Inactive
-                    </option>
-                </select>
-
-            </div>
+        </div>
 
 
-            {{-- 360 VIEWPOINTS --}}
+        <div class="mb-3">
 
-            <div class="lot-viewpoints-section">
+            <label
+                for="lot-description"
+                class="form-label fw-semibold"
+            >
+                Description
+            </label>
 
-                <div
-                    class="d-flex justify-content-between align-items-center mb-2"
-                >
+            <textarea
+                id="lot-description"
+                class="form-control"
+                rows="4"
+                placeholder="Enter lot description"
+            ></textarea>
 
-                    <div>
+        </div>
 
-                        <div class="fw-semibold">
-                            360 Viewpoints
-                        </div>
 
-                        <div class="text-muted small">
-                            Add 360° images to specific points around the lot.
-                        </div>
+        <div class="mb-3">
 
-                    </div>
+            <label
+                for="lot-status"
+                class="form-label fw-semibold"
+            >
+                Status
+            </label>
 
-                    <span class="material-icons text-muted">
-                        three_sixty
-                    </span>
+            <select
+                id="lot-status"
+                class="form-select"
+            >
+                <option value="Active">
+                    Active
+                </option>
 
-                </div>
+                <option value="Inactive">
+                    Inactive
+                </option>
+            </select>
+
+        </div>
+
+
+        {{-- ========================= --}}
+        {{-- CREATE LOT VIEWPOINTS --}}
+        {{-- ========================= --}}
+
+        <div class="create-lot-viewpoints">
+
+            <div class="lot-tab-actions">
 
                 <button
                     type="button"
                     id="add-lot-viewpoint"
-                    class="btn btn-outline-success w-100 mb-3"
+                    class="btn btn-success"
                 >
-
-                    <span class="material-icons align-middle me-1">
+                    <span class="material-icons">
                         add_location_alt
                     </span>
 
-                    Add 360 Viewpoint
-
+                    Add Viewpoint
                 </button>
 
+            </div>
+
+
+            <div
+                id="new-lot-viewpoint-form"
+                class="lot-saved-viewpoint mb-3"
+                style="display: none;"
+            >
+
+                <div class="d-flex align-items-start gap-2">
+
+                    <div class="flex-grow-1">
+
+                        <div class="fw-semibold mb-2">
+                            New Viewpoint
+                        </div>
+
+                        <div class="row g-2 mb-2">
+
+                            <div class="col-6">
+
+                                <input
+                                    type="number"
+                                    step="any"
+                                    id="new-lot-viewpoint-lat"
+                                    class="form-control form-control-sm"
+                                    placeholder="Latitude"
+                                >
+
+                            </div>
+
+                            <div class="col-6">
+
+                                <input
+                                    type="number"
+                                    step="any"
+                                    id="new-lot-viewpoint-lng"
+                                    class="form-control form-control-sm"
+                                    placeholder="Longitude"
+                                >
+
+                            </div>
+
+                        </div>
+
+
+                        <input
+                            type="file"
+                            id="new-lot-viewpoint-image"
+                            class="form-control form-control-sm mb-2"
+                            accept="image/*"
+                        >
+
+
+                        <div class="text-muted small mb-2">
+                            Click inside the lot or enter coordinates manually.
+                        </div>
+
+
+<button
+    type="button"
+    id="save-new-lot-viewpoint"
+    class="btn btn-success btn-sm"
+>
+    <span class="material-icons">
+        save
+    </span>
+
+    Save Viewpoint
+</button>
+
+                    </div>
+
+
+                    <button
+                        type="button"
+                        id="cancel-new-lot-viewpoint"
+                        class="btn btn-sm btn-light"
+                        aria-label="Cancel"
+                    >
+                        <span class="material-icons">
+                            close
+                        </span>
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <div class="lot-tab-section-title">
+                360 Viewpoints
+            </div>
+
+
+            <div
+                id="lot-viewpoints-list"
+                class="lot-viewpoints-list"
+            >
+
                 <div
-                    id="lot-viewpoints-list"
-                    class="lot-viewpoints-list"
+                    id="no-viewpoints"
+                    class="lot-saved-viewpoint"
                 >
 
-                    <div
-                        id="no-viewpoints"
-                        class="lot-no-viewpoints"
-                    >
+                    <div class="lot-saved-viewpoint-info">
 
                         <span class="material-icons">
                             location_on
@@ -184,240 +255,506 @@
 
         </div>
 
+    </div>
 
-        {{-- CREATE LOT FOOTER --}}
 
-        <div class="lot-details-footer">
+    <div class="lot-details-footer">
 
-            <button
-                type="button"
-                id="cancel-lot-details"
-                class="btn btn-light"
-            >
-                Cancel
-            </button>
+        <button
+            type="button"
+            id="cancel-lot-details"
+            class="btn btn-secondary"
+        >
+            Cancel
+        </button>
 
-            <button
-                type="button"
-                id="save-lot"
-                class="btn btn-success"
-            >
-                Save Lot
-            </button>
+        <button
+            type="button"
+            id="save-lot"
+            class="btn btn-success"
+        >
+            Save Lot
+        </button>
+
+    </div>
+
+</div>
+
+{{-- ========================= --}}
+{{-- VIEW EXISTING LOT PANEL --}}
+{{-- ========================= --}}
+
+<div
+    id="view-lot-details-panel"
+    class="lot-details-panel"
+    style="display: none;"
+>
+
+    {{-- TABS --}}
+    <div class="lot-panel-tabs">
+
+        <button
+            type="button"
+            class="lot-panel-tab active"
+            data-lot-tab="details"
+        >
+            Details
+        </button>
+
+        <button
+            type="button"
+            class="lot-panel-tab"
+            data-lot-tab="schedules"
+        >
+            Schedules
+        </button>
+
+        <button
+            type="button"
+            class="lot-panel-tab"
+            data-lot-tab="viewpoints"
+        >
+            Viewpoints
+        </button>
+
+        <button
+            type="button"
+            id="close-lot-details"
+            class="lot-panel-close"
+            aria-label="Close"
+        >
+            <span class="material-icons">
+                close
+            </span>
+        </button>
+
+    </div>
+
+
+    <div class="lot-details-body">
+
+        {{-- ========================= --}}
+        {{-- DETAILS TAB --}}
+        {{-- ========================= --}}
+
+        <div
+            id="lot-tab-details"
+            class="lot-tab-content active"
+        >
+
+            <div class="lot-tab-actions">
+
+<button
+    type="button"
+    id="edit-lot-details"
+    class="btn btn-secondary"
+>
+    <span class="material-icons align-middle">
+        edit
+    </span>
+
+    Edit Lot
+</button>
+
+                @if(auth()->user()->role === 'Admin')
+
+<button
+    type="button"
+    id="delete-lot"
+    class="btn btn-danger"
+>
+    <span class="material-icons align-middle">
+        delete
+    </span>
+
+    Delete
+</button>
+
+                @endif
+
+            </div>
+
+
+            <div class="lot-detail-box">
+
+                <div class="lot-detail-label">
+                    Lot Tag
+                </div>
+
+                <div
+                    id="view-lot-tag"
+                    class="lot-detail-value"
+                ></div>
+
+            </div>
+
+
+            <div class="lot-detail-box">
+
+                <div class="lot-detail-label">
+                    Lot Name
+                </div>
+
+                <div
+                    id="view-lot-name"
+                    class="lot-detail-value"
+                ></div>
+
+            </div>
+
+
+            <div class="lot-detail-box">
+
+                <div class="lot-detail-label">
+                    Status
+                </div>
+
+                <div>
+                    <span
+                        id="view-lot-status"
+                        class="lot-status-badge"
+                    ></span>
+                </div>
+
+            </div>
+
+
+            <div class="lot-detail-box lot-detail-description-box">
+
+                <div class="lot-detail-label">
+                    Description
+                </div>
+
+                <div
+                    id="view-lot-description"
+                    class="lot-detail-value"
+                ></div>
+
+            </div>
 
         </div>
 
-    </div>
 
+        {{-- ========================= --}}
+        {{-- SCHEDULES TAB --}}
+        {{-- ========================= --}}
 
-    {{-- ========================= --}}
-    {{-- VIEW EXISTING LOT PANEL --}}
-    {{-- ========================= --}}
-
-    <div
-        id="view-lot-details-panel"
-        class="lot-details-panel"
-        style="display: none;"
-    >
-
-<div class="lot-details-header">
-
-    <h5 class="mb-0 fw-bold">
-        Lot Details
-    </h5>
-
-    <button
-        type="button"
-        id="close-lot-details"
-        class="btn btn-light lot-details-close"
-        aria-label="Close"
-    >
-        <span class="material-icons">
-            close
-        </span>
-    </button>
-
-</div>
-
-<div class="lot-details-body">
-
-    <div class="mb-3">
-        <label
-            for="view-lot-tag"
-            class="form-label fw-semibold"
+        <div
+            id="lot-tab-schedules"
+            class="lot-tab-content"
         >
-            Lot Tag
-        </label>
 
-        <input
-            type="text"
-            id="view-lot-tag"
-            class="form-control"
-            disabled
+            <div class="lot-tab-actions">
+
+                <button
+                    type="button"
+                    id="schedule-lot-activity"
+                    class="btn btn-success"
+                >
+                    <span class="material-icons">
+                        event_available
+                    </span>
+
+                    Schedule Activity
+                </button>
+
+<a
+    href="{{ route('activities.index') }}"
+    class="btn btn-info text-white"
+>
+    <span class="material-icons">
+        list_alt
+    </span>
+
+    View All
+</a>
+
+            </div>
+
+
+            <div class="lot-tab-section-title">
+                Upcoming Activities
+            </div>
+
+            <div
+                id="lot-upcoming-activities"
+                class="lot-upcoming-activities"
+            ></div>
+
+        </div>
+
+
+        {{-- ========================= --}}
+        {{-- VIEWPOINTS TAB --}}
+        {{-- ========================= --}}
+
+        <div
+            id="lot-tab-viewpoints"
+            class="lot-tab-content"
         >
-    </div>
 
-    <div class="mb-3">
-        <label
-            for="view-lot-name"
-            class="form-label fw-semibold"
-        >
-            Lot Name
-        </label>
+            <div class="lot-tab-actions">
 
-        <input
-            type="text"
-            id="view-lot-name"
-            class="form-control"
-            disabled
-        >
-    </div>
+                <button
+                    type="button"
+                    id="add-existing-lot-viewpoint"
+                    class="btn btn-success"
+                >
+                    <span class="material-icons">
+                        add_location_alt
+                    </span>
 
-    <div class="mb-3">
-        <label
-            for="view-lot-description"
-            class="form-label fw-semibold"
-        >
-            Description
-        </label>
+                    Add Viewpoint
+                </button>
 
-        <textarea
-            id="view-lot-description"
-            class="form-control"
-            rows="3"
-            disabled
-        ></textarea>
-    </div>
-
-    <div class="mb-3">
-        <label
-            for="view-lot-status"
-            class="form-label fw-semibold"
-        >
-            Status
-        </label>
-
-        <select
-            id="view-lot-status"
-            class="form-select"
-            disabled
-        >
-            <option value="Active">
-                Active
-            </option>
-
-            <option value="Inactive">
-                Inactive
-            </option>
-        </select>
-    </div>
-
-<div class="lot-summary-section">
-
-    <div class="lot-activity-actions">
-
-        <button
-            type="button"
-            id="schedule-lot-activity"
-            class="btn btn-primary lot-action-button"
-        >
-            <span class="material-icons align-middle me-1">
-                event_available
-            </span>
-
-            Schedule Activity
-        </button>
-
-        <a
-            href="{{ route('activities.index') }}"
-            class="btn btn-outline-primary lot-action-button"
-        >
-            View All
-        </a>
-
-    </div>
-
-    <div
-        id="lot-upcoming-activities"
-        class="lot-upcoming-activities"
-    ></div>
-
-</div>
-
-
-</div>
-
-
-<div class="lot-details-footer">
-
-    <button
-        type="button"
-        id="edit-lot-details"
-        class="btn btn-success lot-action-button"
-    >
-        Edit
-    </button>
-
-    <button
-        type="button"
-        id="cancel-lot-edit"
-        class="btn btn-secondary lot-action-button"
-        style="display: none;"
-    >
-        Cancel
-    </button>
-
-    @if(auth()->user()->role === 'Admin')
-
-        <button
-            type="button"
-            id="delete-lot"
-            class="btn btn-danger lot-action-button"
-        >
-            Delete
-        </button>
-
-    @endif
-
-</div>
-
-</div>
+            </div>
 
 <div
-    id="viewpoint-panorama-modal"
-    class="viewpoint-panorama-modal"
+    id="new-viewpoint-form"
+    class="lot-saved-viewpoint mb-3"
     style="display: none;"
 >
-    <div class="viewpoint-panorama-container">
 
-        <div class="viewpoint-panorama-header">
-            <div>
-                <h5 class="mb-0 fw-bold">
-                    360 View
-                </h5>
+    <div class="d-flex align-items-start gap-2">
 
-                <small class="text-muted">
-                    Drag to look around
-                </small>
+        <div class="flex-grow-1">
+
+            <div class="fw-semibold mb-2">
+                New Viewpoint
+            </div>
+
+            <div class="row g-2 mb-2">
+
+                <div class="col-6">
+
+                    <input
+                        type="number"
+                        step="any"
+                        id="new-viewpoint-lat"
+                        class="form-control form-control-sm"
+                        placeholder="Latitude"
+                    >
+
+                </div>
+
+                <div class="col-6">
+
+                    <input
+                        type="number"
+                        step="any"
+                        id="new-viewpoint-lng"
+                        class="form-control form-control-sm"
+                        placeholder="Longitude"
+                    >
+
+                </div>
+
+            </div>
+
+            <input
+                type="file"
+                id="new-viewpoint-image"
+                class="form-control form-control-sm mb-2"
+                accept="image/*"
+            >
+
+            <div class="text-muted small mb-2">
+                Click inside the lot or enter coordinates manually.
             </div>
 
             <button
                 type="button"
-                id="close-viewpoint-panorama"
-                class="btn btn-light"
+                id="save-new-viewpoint"
+                class="btn btn-success btn-sm"
             >
-                <span class="material-icons">
-                    close
-                </span>
+                Save Viewpoint
             </button>
+
         </div>
 
-        <div
-            id="viewpoint-panorama"
-            class="viewpoint-panorama"
-        ></div>
+        <button
+            type="button"
+            id="cancel-new-viewpoint"
+            class="btn btn-sm btn-light"
+            aria-label="Cancel"
+        >
+            <span class="material-icons">
+                close
+            </span>
+        </button>
 
     </div>
+
+</div>
+
+            <div class="lot-tab-section-title">
+                360 Viewpoints
+            </div>
+
+            <div
+                id="view-lot-viewpoints-list"
+                class="lot-viewpoints-list"
+            ></div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+{{-- ========================= --}}
+{{-- EDIT EXISTING LOT PANEL --}}
+{{-- ========================= --}}
+
+<div
+    id="edit-lot-details-panel"
+    class="lot-details-panel"
+    style="display: none;"
+>
+
+    <div class="lot-details-header">
+
+        <div>
+            <h5 class="mb-1 fw-bold">
+                Edit Lot
+            </h5>
+
+            <small class="text-muted">
+                Update lot information and boundary.
+            </small>
+        </div>
+
+        <button
+            type="button"
+            id="close-lot-edit"
+            class="btn btn-light lot-details-close"
+            aria-label="Close"
+        >
+            <span class="material-icons">
+                close
+            </span>
+        </button>
+
+    </div>
+
+    <div class="lot-details-body">
+
+        <div class="mb-3">
+
+            <label
+                for="edit-lot-tag"
+                class="form-label fw-semibold"
+            >
+                Lot Tag
+            </label>
+
+            <input
+                type="text"
+                id="edit-lot-tag"
+                class="form-control"
+            >
+
+        </div>
+
+        <div class="mb-3">
+
+            <label
+                for="edit-lot-name"
+                class="form-label fw-semibold"
+            >
+                Lot Name
+            </label>
+
+            <input
+                type="text"
+                id="edit-lot-name"
+                class="form-control"
+            >
+
+        </div>
+
+        <div class="lot-detail-box lot-description-box">
+
+            <label
+                for="edit-lot-description"
+                class="form-label fw-semibold"
+            >
+                Description
+            </label>
+
+            <textarea
+                id="edit-lot-description"
+                class="form-control"
+                rows="4"
+            ></textarea>
+
+        </div>
+
+        <div class="mb-3">
+
+            <label
+                for="edit-lot-status"
+                class="form-label fw-semibold"
+            >
+                Status
+            </label>
+
+            <select
+                id="edit-lot-status"
+                class="form-select"
+            >
+                <option value="Active">
+                    Active
+                </option>
+
+                <option value="Inactive">
+                    Inactive
+                </option>
+            </select>
+
+        </div>
+
+        <div class="lot-edit-boundary-note">
+
+            <span class="material-icons">
+                info
+            </span>
+
+            <div>
+                <div class="fw-semibold">
+                    Lot Boundary
+                </div>
+
+                <div class="text-muted small">
+                    Drag the boundary points on the map to adjust the lot shape.
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="lot-details-footer">
+
+        <button
+            type="button"
+            id="cancel-lot-edit"
+            class="btn btn-secondary"
+        >
+            Cancel
+        </button>
+
+        <button
+            type="button"
+            id="save-lot-edit"
+            class="btn btn-success"
+        >
+            Save Changes
+        </button>
+
+    </div>
+
 </div>
 
 
@@ -563,7 +900,45 @@
     </div>
 
 </div>
+{{-- ========================= --}}
+{{-- 360 VIEWPOINT MODAL --}}
+{{-- ========================= --}}
 
+<div
+    id="viewpoint-panorama-modal"
+    class="viewpoint-panorama-modal"
+    style="display: none;"
+>
+
+    <div class="viewpoint-panorama-container">
+
+        <div class="viewpoint-panorama-header">
+
+            <div class="fw-semibold">
+                360 Viewpoint
+            </div>
+
+            <button
+                type="button"
+                id="close-viewpoint-panorama"
+                class="btn btn-sm btn-light"
+                aria-label="Close"
+            >
+                <span class="material-icons">
+                    close
+                </span>
+            </button>
+
+        </div>
+
+        <div
+            id="viewpoint-panorama"
+            class="viewpoint-panorama"
+        ></div>
+
+    </div>
+
+</div>
     {{-- ========================= --}}
     {{-- ZOOM --}}
     {{-- ========================= --}}

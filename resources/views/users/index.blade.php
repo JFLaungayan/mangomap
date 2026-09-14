@@ -5,90 +5,151 @@
 
 <div class="users-page container-fluid py-4">
 
-    {{-- Page Header --}}
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2 class="fw-bold mb-1">User Management</h2>
-            <p class="text-muted mb-0">Manage system users and their accounts.</p>
-        </div>
-
-        <a href="{{ route('users.create') }}" class="btn btn-success px-4">
-            <span class="user-create-icon material-icons align-middle">
-                person_add
-            </span>
-            Create User
-        </a>
-    </div>
-
 {{-- Search & Filters --}}
 <div class="card border-0 shadow-sm rounded-4 mb-4">
+
     <div class="card-body p-3">
-<div class="row g-3">
 
-<div class="col-md-4">
-    <label class="form-label small fw-semibold">
-        Search
-    </label>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
 
-    <div class="position-relative">
+            {{-- Search --}}
+            <input
+                type="search"
+                id="user-search"
+                class="form-control"
+                style="width: 320px;"
+                placeholder="Search username or email..."
+            >
 
-        <input
-            type="text"
-            id="user-search"
-            class="form-control"
-            placeholder="Search username or email..."
-        >
 
-        <div
-            id="search-loading"
-            class="position-absolute top-50 end-0 translate-middle-y me-3 d-none"
-        >
-            <span class="spinner-border spinner-border-sm text-success"></span>
+            {{-- Filter Dropdown --}}
+            <div class="dropdown">
+
+                <button
+                    type="button"
+                    class="btn btn-outline-secondary dropdown-toggle px-3"
+                    data-bs-toggle="dropdown"
+                    data-bs-auto-close="outside"
+                    aria-expanded="false"
+                >
+                    <span
+                        class="material-icons align-middle me-1"
+                        style="font-size: 18px;"
+                    >
+                        filter_list
+                    </span>
+
+                    Filters
+                </button>
+
+
+                <div
+                    class="dropdown-menu dropdown-menu-start p-3 shadow"
+                    style="width: 300px;"
+                >
+
+                    {{-- Role --}}
+                    <div class="mb-3">
+
+                        <label
+                            for="user-role"
+                            class="form-label small fw-semibold"
+                        >
+                            Role
+                        </label>
+
+                        <select
+                            id="user-role"
+                            class="form-select"
+                        >
+                            <option value="">
+                                All
+                            </option>
+
+                            <option value="Admin">
+                                Admin
+                            </option>
+
+                            <option value="Staff">
+                                Staff
+                            </option>
+                        </select>
+
+                    </div>
+
+
+                    {{-- Status --}}
+                    <div class="mb-3">
+
+                        <label
+                            for="user-status"
+                            class="form-label small fw-semibold"
+                        >
+                            Status
+                        </label>
+
+                        <select
+                            id="user-status"
+                            class="form-select"
+                        >
+                            <option value="">
+                                All
+                            </option>
+
+                            <option value="Active">
+                                Active
+                            </option>
+
+                            <option value="Inactive">
+                                Inactive
+                            </option>
+                        </select>
+
+                    </div>
+
+
+                    {{-- Actions --}}
+                    <div class="d-flex justify-content-end gap-2">
+
+                        <button
+                            type="button"
+                            id="user-clear-button"
+                            class="btn btn-secondary"
+                        >
+                            Clear
+                        </button>
+
+                        <button
+                            type="button"
+                            id="user-apply-filter"
+                            class="btn btn-success"
+                        >
+                            Apply
+                        </button>
+
+                    </div>
+
+                </div>
+{{-- Create User --}}
+<a
+    href="{{ route('users.create') }}"
+    class="btn btn-success px-3"
+>
+    <span
+        class="material-icons align-middle me-1"
+        style="font-size: 18px;"
+    >
+        person_add
+    </span>
+
+    Create User
+</a>
+            </div>
+
         </div>
 
     </div>
-</div>
 
-    {{-- Role --}}
-    <div class="col-md-2">
-        <label class="form-label small fw-semibold">
-            Role
-        </label>
-
-        <select id="user-role" class="form-select">
-            <option value="">All</option>
-            <option value="Admin">Admin</option>
-            <option value="Staff">Staff</option>
-        </select>
-    </div>
-
-    {{-- Status --}}
-    <div class="col-md-2">
-        <label class="form-label small fw-semibold">
-            Status
-        </label>
-
-        <select id="user-status" class="form-select">
-            <option value="">All</option>
-            <option value="Active">Active</option>
-            <option value="Inactive">Inactive</option>
-        </select>
-    </div>
-
-    {{-- Clear --}}
-    <div class="col-md-2 d-flex align-items-end ms-md-auto">
-        <button
-            type="button"
-            id="user-clear-button"
-            class="btn btn-secondary w-100"
-        >
-            Clear
-        </button>
-    </div>
-
-</div>
-
-    </div>
 </div>
 
     {{-- User List Card --}}
@@ -103,10 +164,12 @@
         User List
     </h5>
 
+<div id="user-pagination">
     <x-table-pagination
         :paginator="$users"
         ajax
     />
+</div>
 
 </div>
 
@@ -130,13 +193,32 @@
                     </tr>
 
                 </thead>
+{{-- Loading State --}}
+<tbody
+    id="user-table-loader"
+    class="d-none"
+>
+    <tr>
+        <td
+            colspan="6"
+            class="text-center py-4"
+        >
+            <x-loading
+                class="justify-content-center"
+                text="Loading users..."
+            />
+        </td>
+    </tr>
+</tbody>
 
 
-                <tbody id="user-table-body" data-url="{{ route('users.index') }}">
-
-                    @include('users.partials.user-rows')
-
-                </tbody>
+{{-- User Rows --}}
+<tbody
+    id="user-table-body"
+    data-url="{{ route('users.index') }}"
+>
+    @include('users.partials.user-rows')
+</tbody>
 
             </table>
 

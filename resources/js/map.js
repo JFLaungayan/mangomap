@@ -152,16 +152,6 @@ const selectLot = async (lotObject) => {
         editingExistingLot =
             false;
 
-        setLotDetailsEditing(
-            false
-        );
-
-        editLotDetailsButton.textContent =
-            'Edit';
-
-        closeLotDetailsButton.textContent =
-            'Close';
-
         // Reload lots to discard unsaved changes
         await loadExistingLots();
 
@@ -203,14 +193,6 @@ const selectLot = async (lotObject) => {
 
 lotObject.polygon.bringToFront();
 
-    // =========================
-    // SHOW VIEWPOINTS
-    // =========================
-
-    showLotViewpoints(
-        lotObject
-    );
-
 // =========================
 // SHOW DETAILS
 // =========================
@@ -230,27 +212,24 @@ requestAnimationFrame(() => {
             ?.getBoundingClientRect()
             .width ?? 0;
 
-    map.fitBounds(
-        lotObject.polygon.getBounds(),
-        {
-            paddingTopLeft: [
-                80,
-                80
-            ],
+map.fitBounds(
+    lotObject.polygon.getBounds(),
+    {
+        paddingTopLeft: [
+            80,
+            80
+        ],
 
-            paddingBottomRight: [
-                panelWidth + 80,
-                80
-            ],
+        paddingBottomRight: [
+            panelWidth + 80,
+            80
+        ],
 
-            maxZoom: 20,
+        maxZoom: 20,
 
-            animate: true,
-
-            duration: 0.5
-        }
-    );
-
+        animate: false
+    }
+);
 });
 
 };
@@ -336,20 +315,6 @@ const deleteLotButton =
     );
 
 const {openViewpointPanorama} = setupPanorama();
-const {
-    showLotViewpoints,
-    setLotViewpointsEditing,
-    getLotViewpointCoordinates,
-    getViewpoints,
-    clearViewpoints
-} = setupViewpoints({
-    map,
-
-    getNewLotPolygon: () =>
-        newLotPolygon,
-
-    openViewpointPanorama
-});
 // =========================
 // LOT DISPLAY
 // =========================
@@ -361,8 +326,8 @@ const {
     showSelectedLot,
     deselectLot,
     showLotDetails,
-    setLotDetailsEditing,
-    
+    setLotPanelTab,
+
     elements: {
         viewLotDetailsPanel,
         viewLotTag,
@@ -370,7 +335,6 @@ const {
         viewLotDescription,
         viewLotStatus
     }
-    
 
 } = setupLotDisplay({
     map,
@@ -399,8 +363,8 @@ scheduleLotActivityButton
                 return;
             }
 
-            window.location.href =
-                `/activities/create?lot=${selectedLot.id}`;
+window.location.href =
+    `/activities/create?lot=${selectedLot.id}&from=map`;
 
         }
     );
@@ -415,6 +379,103 @@ setupLotSearch({
     selectLot
 });
 
+// =========================
+// VIEWPOINTS
+// =========================
+
+const {
+    showLotViewpoints,
+    hideLotViewpoints,
+    setLotViewpointsEditing,
+    getLotViewpointCoordinates,
+    getViewpoints,
+    clearViewpoints
+} = setupViewpoints({
+    map,
+
+    getNewLotPolygon: () =>
+        newLotPolygon,
+
+    getSelectedLot: () =>
+        selectedLot,
+
+    reloadSelectedLot:
+        async lotId => {
+
+            selectedLot = null;
+
+            await loadExistingLots();
+
+            const lotObject =
+                existingLots.find(
+                    lot =>
+                        lot.id === lotId
+                );
+
+            if (!lotObject) {
+                return;
+            }
+
+await selectLot(
+    lotObject
+);
+
+setLotPanelTab(
+    'viewpoints'
+);
+
+showLotViewpoints(
+    lotObject
+);
+
+        },
+
+    openViewpointPanorama
+});
+
+// =========================
+// LOT PANEL TAB BEHAVIOR
+// =========================
+
+document
+    .querySelectorAll(
+        '.lot-panel-tab'
+    )
+    .forEach(
+        tab => {
+
+            tab.addEventListener(
+                'click',
+                () => {
+
+                    if (!selectedLot) {
+                        return;
+                    }
+
+                    const tabName =
+                        tab.dataset.lotTab;
+
+                    if (
+                        tabName ===
+                        'viewpoints'
+                    ) {
+
+                        showLotViewpoints(
+                            selectedLot
+                        );
+
+                        return;
+                    }
+
+                    hideLotViewpoints(
+                        selectedLot
+                    );
+
+                }
+            );
+
+        }
+    );
 // =========================
 // LOT EDITING
 // =========================
@@ -447,10 +508,9 @@ returnToLotManagement:
 
     showExistingLotBorders,
     deselectLot,
-    setLotDetailsEditing,
-    setLotViewpointsEditing,
-    getLotViewpointCoordinates,
-
+showLotViewpoints,
+setLotViewpointsEditing,
+getLotViewpointCoordinates,
     enableVertexSnapping,
     overlapsExistingLot,
 
@@ -716,7 +776,6 @@ const openRequestedMapAction =
                     'lot'
                 )
             );
-
 // =========================
 // SCHEDULE ACTIVITY
 // =========================
@@ -785,6 +844,7 @@ if (
         }
 
     };
+
 
 
 // =========================

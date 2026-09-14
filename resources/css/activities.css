@@ -1,0 +1,39 @@
+.dropdown-menu .dropdown-item:hover,
+.dropdown-menu .dropdown-item:focus {
+    background-color: #dfe3e6;
+    color: #212529;
+}
+
+.dropdown-menu .dropdown-item:hover .material-icons,
+.dropdown-menu .dropdown-item:focus .material-icons {
+    color: inherit;
+}
+
+
+/* COMPLETE */
+
+.dropdown-item.activity-complete-button:hover,
+.dropdown-item.activity-complete-button:focus {
+    background-color: #198754;
+    color: #fff !important;
+}
+
+.dropdown-item.activity-complete-button:hover .material-icons,
+.dropdown-item.activity-complete-button:focus .material-icons {
+    color: #fff !important;
+}
+
+
+/* CANCEL */
+
+.dropdown-item.activity-cancel-button:hover,
+.dropdown-item.activity-cancel-button:focus {
+    background-color: #dc3545;
+    color: #fff !important;
+}
+
+.dropdown-item.activity-cancel-button:hover .material-icons,
+.dropdown-item.activity-cancel-button:focus .material-icons {
+    color: #fff !important;
+}
+

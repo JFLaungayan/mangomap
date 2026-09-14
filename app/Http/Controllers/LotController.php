@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use App\Models\Lot;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use App\Models\LotViewpoint;
+use Illuminate\Support\Facades\Storage;
 
 class LotController extends Controller
 {
@@ -267,5 +269,76 @@ public function mapLots()
         ->get();
 
     return response()->json($lots);
+}
+
+public function storeViewpoint(
+    Request $request,
+    Lot $lot
+) {
+    $validated = $request->validate([
+        'lat' => [
+            'required',
+            'numeric',
+        ],
+
+        'lng' => [
+            'required',
+            'numeric',
+        ],
+
+        'image' => [
+            'required',
+            'image',
+            'max:10240',
+        ],
+    ]);
+
+    $imagePath =
+        $validated['image']->store(
+            'lot-viewpoints',
+            'public'
+        );
+
+    $viewpoint =
+        $lot->viewpoints()->create([
+            'coordinates' => [
+                'lat' => $validated['lat'],
+                'lng' => $validated['lng'],
+            ],
+
+            'image' => $imagePath,
+        ]);
+
+    return response()->json([
+        'message' =>
+            'Viewpoint added successfully.',
+
+        'viewpoint' =>
+            $viewpoint,
+    ], 201);
+}
+
+public function destroyViewpoint(
+    Lot $lot,
+    LotViewpoint $viewpoint
+) {
+    abort_unless(
+        $viewpoint->lot_id === $lot->id,
+        404
+    );
+
+    if ($viewpoint->image) {
+        Storage::disk('public')
+            ->delete(
+                $viewpoint->image
+            );
+    }
+
+    $viewpoint->delete();
+
+    return response()->json([
+        'message' =>
+            'Viewpoint deleted successfully.',
+    ]);
 }
 }

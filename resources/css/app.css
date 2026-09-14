@@ -2,6 +2,7 @@
 @import './map.css';
 @import './lots.css';
 @import './users.css';
+@import './activities.css';
 
 .form-control:focus,
 .form-select:focus {
@@ -423,11 +424,15 @@ body.map-page main {
 
     z-index: 99999;
 
-    display: flex;
+    display: none;
     align-items: center;
     justify-content: center;
 
     background: var(--bs-body-bg, #ffffff);
+}
+
+.page-loader.is-loading {
+    display: flex;
 }
 
 .app-loader {
@@ -468,5 +473,33 @@ body.map-page main {
 @keyframes page-loader-spin {
     to {
         transform: rotate(360deg);
+    }
+}
+/* =========================
+   TABLE EMPTY STATE
+========================= */
+
+.table-empty-state {
+    min-height: 120px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+}
+
+.table-empty-icon {
+    margin-bottom: 6px;
+
+    font-size: 30px;
+    color: var(--bs-secondary-color);
+    opacity: 0.65;
+}
+
+@media (min-width: 992px) {
+    .table-responsive {
+        overflow: visible;
     }
 }

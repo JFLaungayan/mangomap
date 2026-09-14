@@ -15,6 +15,10 @@ public function index(Request $request)
             'status',
             'Scheduled'
         );
+    $dateFilter =
+    $request->query(
+        'date_filter'
+    );
 
     $allowedStatuses = [
         'Scheduled',
@@ -149,7 +153,49 @@ public function index(Request $request)
 
                 }
             )
+->when(
+    $dateFilter === 'today',
+    function ($query) {
 
+        $query->whereDate(
+            'scheduled_date',
+            today()
+        );
+
+    }
+)
+
+->when(
+    $dateFilter === 'next7',
+    function ($query) {
+
+        $query->whereBetween(
+            'scheduled_date',
+            [
+                today(),
+                today()->addDays(7),
+            ]
+        );
+
+    }
+)
+
+->when(
+    $dateFilter === 'month',
+    function ($query) {
+
+        $query
+            ->whereYear(
+                'scheduled_date',
+                today()->year
+            )
+            ->whereMonth(
+                'scheduled_date',
+                today()->month
+            );
+
+    }
+)
             ->orderBy(
                 'scheduled_date'
             )
@@ -299,31 +345,48 @@ public function store(Request $request)
     Activity::create([
         ...$validated,
 
-        'status' => 'Scheduled',
+        'status' =>
+            'Scheduled',
 
-        'remarks' => null,
+        'remarks' =>
+            null,
 
-        'created_by' => auth()->id(),
+        'created_by' =>
+            auth()->id(),
     ]);
 
+    if (
+        $request->input('from') ===
+        'map'
+    ) {
+
+        return redirect()
+            ->route(
+                'map.index',
+                [
+                    'action' =>
+                        'view',
+
+                    'lot' =>
+                        $request->input(
+                            'return_lot'
+                        ),
+                ]
+            )
+            ->with(
+                'success',
+                'Activity scheduled successfully.'
+            );
+    }
+
     return redirect()
-        ->route('activities.index')
+        ->route(
+            'activities.index'
+        )
         ->with(
             'success',
             'Activity scheduled successfully.'
         );
-}
-public function edit(Activity $activity)
-{
-    $activity->load([
-        'lot',
-        'creator',
-    ]);
-
-    return view(
-        'activities.edit',
-        compact('activity')
-    );
 }
 
 public function update(

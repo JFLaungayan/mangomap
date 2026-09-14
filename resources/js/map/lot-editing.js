@@ -1,3 +1,7 @@
+import {
+    setButtonLoading
+} from '../button-loading';
+
 export const setupLotEditing = ({
     map,
     existingLots,
@@ -14,9 +18,9 @@ export const setupLotEditing = ({
 
     showExistingLotBorders,
     deselectLot,
-    setLotDetailsEditing,
-    setLotViewpointsEditing,
-    getLotViewpointCoordinates,
+showLotViewpoints,
+setLotViewpointsEditing,
+getLotViewpointCoordinates,
 
     enableVertexSnapping,
     overlapsExistingLot,
@@ -33,6 +37,41 @@ elements: {
     deleteLotButton
 }
 }) => {
+
+const editLotDetailsPanel =
+    document.getElementById(
+        'edit-lot-details-panel'
+    );
+
+const editLotTag =
+    document.getElementById(
+        'edit-lot-tag'
+    );
+
+const editLotName =
+    document.getElementById(
+        'edit-lot-name'
+    );
+
+const editLotDescription =
+    document.getElementById(
+        'edit-lot-description'
+    );
+
+const editLotStatus =
+    document.getElementById(
+        'edit-lot-status'
+    );
+
+const closeLotEditButton =
+    document.getElementById(
+        'close-lot-edit'
+    );
+
+const saveLotEditButton =
+    document.getElementById(
+        'save-lot-edit'
+    );
 
     // =========================
     // REMOVE VIEWPOINT MARKERS
@@ -78,12 +117,10 @@ const cancelLotEdit = async () => {
         selectedLot.polygon.editing &&
         selectedLot.polygon.editing.enabled()
     ) {
-
         selectedLot
             .polygon
             .editing
             .disable();
-
     }
 
     removeViewpointMarkers(
@@ -94,20 +131,8 @@ const cancelLotEdit = async () => {
         false
     );
 
-    setLotDetailsEditing(
-        false
-    );
-
-    editLotDetailsButton.textContent =
-        'Edit';
-
-    cancelLotEditButton.style.display =
+    editLotDetailsPanel.style.display =
         'none';
-
-    if (deleteLotButton) {
-        deleteLotButton.style.display =
-            '';
-    }
 
     setSelectedLot(
         null
@@ -128,7 +153,6 @@ const cancelLotEdit = async () => {
         );
 
     }
-
 };
 // =========================
 // CLOSE LOT DETAILS
@@ -192,322 +216,87 @@ cancelLotEditButton?.addEventListener(
     // EDIT / SAVE LOT
     // =========================
 
-    editLotDetailsButton?.addEventListener(
-        'click',
-        async () => {
+editLotDetailsButton?.addEventListener(
+    'click',
+    () => {
 
-            const selectedLot =
-                getSelectedLot();
+        const selectedLot =
+            getSelectedLot();
 
-            if (!selectedLot) {
-                return;
-            }
+        if (!selectedLot) {
+            return;
+        }
 
-            const polygon =
-                selectedLot.polygon;
+        const lot =
+            selectedLot.lot;
 
-            // =========================
-            // ENTER EDIT MODE
-            // =========================
+        editLotTag.value =
+            lot.lot_tag ?? '';
 
-            if (
-                !getEditingExistingLot()
-            ) {
+        editLotName.value =
+            lot.lot_name ?? '';
 
-                setEditingExistingLot(
-                    true
-                );
+        editLotDescription.value =
+            lot.description ?? '';
 
-                showExistingLotBorders();
+        editLotStatus.value =
+            lot.status ?? 'Active';
 
-                polygon.setStyle({
-                    opacity: 1,
-                    fillOpacity: 0.15
-                });
+        setEditingExistingLot(
+            true
+        );
 
-                if (
-                    existingLotItems.hasLayer(
-                        selectedLot.marker
-                    )
-                ) {
+        showExistingLotBorders();
 
-                    existingLotItems.removeLayer(
-                        selectedLot.marker
-                    );
+        selectedLot.polygon.setStyle({
+            opacity: 1,
+            fillOpacity: 0.15
+        });
 
-                }
-
-                setLotDetailsEditing(
-                    true
-                );
-
-                setLotViewpointsEditing(
-                    selectedLot,
-                    true
-                );
-
-                if (
-                    polygon.editing &&
-                    typeof polygon.editing.enable ===
-                        'function'
-                ) {
-
-                    polygon.editing.enable();
-
-                    enableVertexSnapping(
-                        polygon,
-                        selectedLot.id
-                    );
-
-                }
-
-                editLotDetailsButton.textContent =
-                    'Save Changes';
-
-                cancelLotEditButton.style.display =
-                    '';
-
-                if (deleteLotButton) {
-                    deleteLotButton.style.display =
-                        'none';
-                }
-
-                return;
-
-            }
-
-            // =========================
-            // CHECK OVERLAP
-            // =========================
-
-            if (
-                overlapsExistingLot(
-                    polygon,
-                    selectedLot.id
-                )
-            ) {
-
-                alert(
-                    'This lot overlaps with another lot.'
-                );
-
-                return;
-
-            }
-
-            // =========================
-            // GET COORDINATES
-            // =========================
-
-            const coordinates =
-                polygon
-                    .getLatLngs()[0]
-                    .map(
-                        point => ({
-                            lat: point.lat,
-                            lng: point.lng
-                        })
-                    );
-
-            const lotId =
-                selectedLot.id;
-
-            // =========================
-            // UPDATE LOT
-            // =========================
-
-            let response;
-
-            try {
-
-                response =
-                    await fetch(
-                        `/map/lots/${lotId}`,
-                        {
-                            method: 'PUT',
-
-                            headers: {
-                                'Content-Type':
-                                    'application/json',
-
-                                'X-CSRF-TOKEN':
-                                    document
-                                        .querySelector(
-                                            'meta[name="csrf-token"]'
-                                        )
-                                        .getAttribute(
-                                            'content'
-                                        ),
-
-                                'Accept':
-                                    'application/json'
-                            },
-
-                            body:
-                                JSON.stringify({
-                                    lot_tag:
-                                        viewLotTag.value.trim(),
-
-                                    lot_name:
-                                        viewLotName.value.trim(),
-
-                                    description:
-                                        viewLotDescription.value.trim(),
-
-                                    status:
-                                        viewLotStatus.value,
-
-                                    coordinates:
-                                        coordinates,
-
-                                    viewpoints:
-                                        getLotViewpointCoordinates(
-                                            selectedLot
-                                        )
-                                })
-                        }
-                    );
-
-            } catch (error) {
-
-                console.error(
-                    'UPDATE REQUEST FAILED:',
-                    error
-                );
-
-                alert(
-                    'Failed to update lot.'
-                );
-
-                return;
-
-            }
-
-            const contentType =
-                response.headers.get(
-                    'content-type'
-                );
-
-            if (
-                !contentType ||
-                !contentType.includes(
-                    'application/json'
-                )
-            ) {
-
-                const errorText =
-                    await response.text();
-
-                console.error(
-                    'Laravel returned HTML instead of JSON:',
-                    errorText
-                );
-
-                alert(
-                    'Laravel encountered an error while updating the lot. Check the console.'
-                );
-
-                return;
-
-            }
-
-            const result =
-                await response.json();
-
-            if (!response.ok) {
-
-                console.error(
-                    'UPDATE FAILED:',
-                    result
-                );
-
-                if (result.errors) {
-
-                    const firstError =
-                        Object.values(
-                            result.errors
-                        )[0]?.[0];
-
-                    alert(
-                        firstError ||
-                        'Failed to update lot.'
-                    );
-
-                } else {
-
-                    alert(
-                        result.message ||
-                        'Failed to update lot.'
-                    );
-
-                }
-
-                return;
-
-            }
-
-            // =========================
-            // STOP EDITING
-            // =========================
-
-            if (
-                polygon.editing &&
-                polygon.editing.enabled()
-            ) {
-
-                polygon.editing.disable();
-
-            }
-
-            setEditingExistingLot(
-                false
+        if (
+            existingLotItems.hasLayer(
+                selectedLot.marker
+            )
+        ) {
+            existingLotItems.removeLayer(
+                selectedLot.marker
             );
-
-            setLotDetailsEditing(
-                false
-            );
-
-editLotDetailsButton.textContent =
-    'Edit';
-
-cancelLotEditButton.style.display =
-    'none';
-
-if (deleteLotButton) {
-    deleteLotButton.style.display =
-        '';
-}
-
-removeViewpointMarkers(
+        }
+showLotViewpoints(
     selectedLot
 );
 
-            setSelectedLot(
-                null
+setLotViewpointsEditing(
+    selectedLot,
+    true
+);
+
+        if (
+            selectedLot.polygon.editing &&
+            typeof selectedLot
+                .polygon
+                .editing
+                .enable === 'function'
+        ) {
+
+            selectedLot
+                .polygon
+                .editing
+                .enable();
+
+            enableVertexSnapping(
+                selectedLot.polygon,
+                selectedLot.id
             );
-
-            await loadExistingLots();
-
-            const updatedLot =
-                existingLots.find(
-                    lot =>
-                        lot.id === lotId
-                );
-
-            if (updatedLot) {
-
-                await selectLot(
-                    updatedLot
-                );
-
-            }
-
-            alert(
-                'Lot updated successfully.'
-            );
-
         }
-    );
+
+        viewLotDetailsPanel.style.display =
+            'none';
+
+        editLotDetailsPanel.style.display =
+            'flex';
+    }
+);
 
     // =========================
 // DELETE LOT
@@ -561,7 +350,14 @@ deleteLotButton?.addEventListener(
                 reverseButtons: true,
 
                 preConfirm: async () => {
+const confirmButton =
+    Swal.getConfirmButton();
 
+setButtonLoading(
+    confirmButton,
+    true,
+    'Deleting...'
+);
                     const response =
                         await fetch(
                             `/map/lots/${selectedLot.id}`,
@@ -588,14 +384,19 @@ deleteLotButton?.addEventListener(
                             }
                         );
 
-                    if (!response.ok) {
+if (!response.ok) {
 
-                        Swal.showValidationMessage(
-                            'The lot could not be deleted.'
-                        );
+    setButtonLoading(
+        confirmButton,
+        false
+    );
 
-                        return false;
-                    }
+    Swal.showValidationMessage(
+        'The lot could not be deleted.'
+    );
+
+    return false;
+}
 
                     return response.json();
                 }
@@ -652,6 +453,230 @@ deleteLotButton?.addEventListener(
             }
         });
 
+    }
+);
+
+saveLotEditButton?.addEventListener(
+    'click',
+    async () => {
+
+        const selectedLot =
+            getSelectedLot();
+
+        if (
+            !selectedLot ||
+            !getEditingExistingLot()
+        ) {
+            return;
+        }
+
+        setButtonLoading(
+            saveLotEditButton,
+            true,
+            'Saving...'
+        );
+
+        const polygon =
+            selectedLot.polygon;
+
+if (
+    overlapsExistingLot(
+        polygon,
+        selectedLot.id
+    )
+) {
+
+    Swal.fire({
+        icon: 'error',
+        title: 'Invalid Boundary',
+        text:
+            'This lot overlaps with another lot.'
+    });
+
+    setButtonLoading(
+        saveLotEditButton,
+        false
+    );
+
+    return;
+}
+
+        const coordinates =
+            polygon
+                .getLatLngs()[0]
+                .map(
+                    point => ({
+                        lat: point.lat,
+                        lng: point.lng
+                    })
+                );
+
+        const lotId =
+            selectedLot.id;
+
+        let response;
+
+        try {
+
+            response =
+                await fetch(
+                    `/map/lots/${lotId}`,
+                    {
+                        method: 'PUT',
+
+                        headers: {
+                            'Content-Type':
+                                'application/json',
+
+                            'X-CSRF-TOKEN':
+                                document
+                                    .querySelector(
+                                        'meta[name="csrf-token"]'
+                                    )
+                                    .getAttribute(
+                                        'content'
+                                    ),
+
+                            Accept:
+                                'application/json'
+                        },
+
+                        body:
+                            JSON.stringify({
+                                lot_tag:
+                                    editLotTag.value.trim(),
+
+                                lot_name:
+                                    editLotName.value.trim(),
+
+                                description:
+                                    editLotDescription.value.trim(),
+
+                                status:
+                                    editLotStatus.value,
+
+                                coordinates:
+                                    coordinates,
+
+                                viewpoints:
+                                    getLotViewpointCoordinates(
+                                        selectedLot
+                                    )
+                            })
+                    }
+                );
+
+} catch (error) {
+
+    console.error(
+        'UPDATE REQUEST FAILED:',
+        error
+    );
+
+    Swal.fire({
+        icon: 'error',
+        title: 'Update Failed',
+        text:
+            'The lot could not be updated.'
+    });
+
+    setButtonLoading(
+        saveLotEditButton,
+        false
+    );
+
+    return;
+}
+
+        const result =
+            await response.json();
+
+if (!response.ok) {
+
+    const firstError =
+        result.errors
+            ? Object.values(
+                result.errors
+            )[0]?.[0]
+            : null;
+
+    Swal.fire({
+        icon: 'error',
+        title: 'Update Failed',
+        text:
+            firstError ||
+            result.message ||
+            'The lot could not be updated.'
+    });
+
+    setButtonLoading(
+        saveLotEditButton,
+        false
+    );
+
+    return;
+}
+
+        if (
+            polygon.editing &&
+            polygon.editing.enabled()
+        ) {
+            polygon
+                .editing
+                .disable();
+        }
+
+        removeViewpointMarkers(
+            selectedLot
+        );
+
+        setEditingExistingLot(
+            false
+        );
+
+        editLotDetailsPanel.style.display =
+            'none';
+
+        setSelectedLot(
+            null
+        );
+
+        await loadExistingLots();
+
+        const updatedLot =
+            existingLots.find(
+                lot =>
+                    lot.id === lotId
+            );
+
+        if (updatedLot) {
+
+            await selectLot(
+                updatedLot
+            );
+
+        }
+setButtonLoading(
+    saveLotEditButton,
+    false
+);
+        Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: 'success',
+            title: 'Lot updated successfully.',
+            background: '#0E5C17',
+            color: '#FFFFFF',
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar: true,
+            showClass: {
+                popup: ''
+            },
+            hideClass: {
+                popup: ''
+            }
+        });
     }
 );
 };

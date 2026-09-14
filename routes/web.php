@@ -59,7 +59,15 @@ Route::middleware('auth')->group(function(){
           ->name('activities.edit');
      Route::put('/activities/{activity}', [ActivityController::class, 'update'])
           ->name('activities.update');
+     Route::post(
+     '/map/lots/{lot}/viewpoints',
+     [LotController::class, 'storeViewpoint']
+     )->name('lots.viewpoints.store');
 
+     Route::delete(
+     '/map/lots/{lot}/viewpoints/{viewpoint}',
+     [LotController::class, 'destroyViewpoint']
+     )->name('lots.viewpoints.destroy');
      Route::patch('/activities/{activity}/complete', [ActivityController::class, 'complete'])
           ->name('activities.complete');
      Route::patch('/activities/{activity}/cancel', [ActivityController::class, 'cancel'])

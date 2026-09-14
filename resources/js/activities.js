@@ -1,3 +1,5 @@
+import { initSearch } from './search.js';
+
 const activitiesPage =
     document.getElementById(
         'activities-page'
@@ -25,96 +27,127 @@ if (activitiesPage) {
             'activity-search'
         );
 
+    const lotFilter =
+        document.getElementById(
+            'activity-lot'
+        );
+
+    const typeFilter =
+        document.getElementById(
+            'activity-type'
+        );
+
+    const dateFilter =
+        document.getElementById(
+            'activity-date'
+        );
+
+    const applyFilterButton =
+        document.getElementById(
+            'activity-apply-filter'
+        );
+
+    const clearButton =
+        document.getElementById(
+            'activity-clear-button'
+        );
+
+    const quickDateButtons =
+        document.querySelectorAll(
+            '.activity-date-filter'
+        );
+
+    let activeDateFilter = '';
+
+const tableLoader =
+    document.getElementById(
+        'activity-table-loader'
+    );
 
     const getActiveStatus = () => {
-        return document
-            .querySelector(
-                '.activity-status-button.btn-success'
-            )
-            ?.dataset.status ?? 'Scheduled';
+    return document
+        .querySelector(
+            '.activity-status-button.btn-secondary'
+        )
+        ?.dataset.status ?? 'Scheduled';
+};
+
+
+    let activeStatus = getActiveStatus();
+
+const search = initSearch({
+    tableBody,
+    searchInput,
+    pagination,
+
+    loader: tableLoader,
+    hideRowsWhileLoading: true,
+
+    fields: {
+        lot: lotFilter,
+        activity_type: typeFilter,
+        date: dateFilter
+    },
+
+    applyButton: applyFilterButton,
+    clearButton,
+
+    getParams: () => ({
+        status: activeStatus,
+        date_filter: activeDateFilter
+    }),
+
+    onClear: () => {
+
+        activeDateFilter = '';
+
+        quickDateButtons.forEach(
+            button => {
+
+                button.classList.remove(
+                    'btn-success'
+                );
+
+                button.classList.add(
+                    'btn-outline-success'
+                );
+
+            }
+        );
+
+    },
+
+    onResults: data => {
+
+        activeStatus =
+            data.status;
+
+        statusButtons.forEach(
+            button => {
+
+                const active =
+                    button.dataset.status ===
+                    data.status;
+
+button.classList.toggle(
+    'btn-secondary',
+    active
+);
+
+button.classList.toggle(
+    'btn-outline-secondary',
+    !active
+);
+
+            }
+        );
+
+    },
+});
+    const loadActivities = (status = activeStatus, page = 1) => {
+        activeStatus = status;
+        return search.load({ status, page });
     };
-
-
-    const loadActivities =
-        async (
-            status = getActiveStatus(),
-            page = 1
-        ) => {
-
-            const params =
-                new URLSearchParams();
-
-            params.set(
-                'status',
-                status
-            );
-
-            params.set(
-                'page',
-                page
-            );
-
-            const search =
-                searchInput?.value.trim();
-
-            if (search) {
-                params.set(
-                    'search',
-                    search
-                );
-            }
-
-            const response =
-                await fetch(
-                    `${tableBody.dataset.url}?${params.toString()}`,
-                    {
-                        headers: {
-                            'Accept':
-                                'application/json',
-
-                            'X-Requested-With':
-                                'XMLHttpRequest'
-                        }
-                    }
-                );
-
-            if (!response.ok) {
-                throw new Error(
-                    'Failed to load activities.'
-                );
-            }
-
-            const data =
-                await response.json();
-
-            tableBody.innerHTML =
-                data.html;
-
-            pagination.innerHTML =
-                data.pagination;
-
-            statusButtons.forEach(
-                button => {
-
-                    const isActive =
-                        button.dataset.status ===
-                        data.status;
-
-                    button.classList.toggle(
-                        'btn-success',
-                        isActive
-                    );
-
-                    button.classList.toggle(
-                        'btn-outline-success',
-                        !isActive
-                    );
-
-                }
-            );
-
-        };
-
 
     statusButtons.forEach(
         button => {
@@ -150,47 +183,24 @@ if (activitiesPage) {
         'click',
         async event => {
 
-            const paginationButton =
-                event.target.closest(
-                    '.table-pagination-button'
-                );
-
-            if (paginationButton) {
-
-                try {
-
-                    await loadActivities(
-                        getActiveStatus(),
-                        paginationButton.dataset.page
-                    );
-
-                } catch (error) {
-
-                    console.error(
-                        'FAILED TO LOAD ACTIVITIES:',
-                        error
-                    );
-
-                }
-
-                return;
-            }
-
-
             const completeButton =
                 event.target.closest(
                     '.activity-complete-button'
                 );
 
+
             if (!completeButton) {
                 return;
             }
 
+
             const activityId =
                 completeButton.dataset.activityId;
 
+
             const activityTitle =
                 completeButton.dataset.activityTitle;
+
 
             const result =
                 await Swal.fire({
@@ -210,9 +220,11 @@ if (activitiesPage) {
                     reverseButtons: true
                 });
 
+
             if (!result.isConfirmed) {
                 return;
             }
+
 
             const response =
                 await fetch(
@@ -239,6 +251,7 @@ if (activitiesPage) {
                     }
                 );
 
+
             if (!response.ok) {
 
                 Swal.fire({
@@ -251,12 +264,81 @@ if (activitiesPage) {
                 return;
             }
 
+
             await loadActivities(
-                getActiveStatus(),
+                activeStatus,
                 1
             );
 
         }
     );
 
-}   
+
+    quickDateButtons.forEach(
+        button => {
+
+            button.addEventListener(
+                'click',
+                () => {
+
+                    activeDateFilter =
+                        button.dataset.dateFilter;
+
+
+                    if (dateFilter) {
+                        dateFilter.value = '';
+                    }
+
+
+                    quickDateButtons.forEach(
+                        item => {
+
+                            const active =
+                                item === button;
+
+                            item.classList.toggle(
+                                'btn-success',
+                                active
+                            );
+
+                            item.classList.toggle(
+                                'btn-outline-success',
+                                !active
+                            );
+
+                        }
+                    );
+
+                }
+            );
+
+        }
+    );
+
+
+    dateFilter?.addEventListener(
+        'change',
+        () => {
+
+            activeDateFilter = '';
+
+
+            quickDateButtons.forEach(
+                button => {
+
+                    button.classList.remove(
+                        'btn-success'
+                    );
+
+                    button.classList.add(
+                        'btn-outline-success'
+                    );
+
+                }
+            );
+
+        }
+    );
+
+
+}

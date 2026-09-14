@@ -130,10 +130,10 @@ const startLotDrawing = () => {
     undoLotPointButton.style.display =
         'block';
 
-    const drawPolygon =
-        new L.Draw.Polyline(
-            map,
-            {
+const drawPolygon =
+    new L.Draw.Polygon(
+        map,
+        {
                 allowIntersection:
                     false,
 
@@ -174,6 +174,92 @@ const startLotDrawing = () => {
     drawPolygon.enable();
 
 };
+
+// =========================
+// FINISH DRAWING LOT
+// =========================
+
+map.on(
+    L.Draw.Event.CREATED,
+    event => {
+
+        const drawPolygon =
+            getDrawPolygon();
+
+        if (!drawPolygon) {
+            return;
+        }
+
+        const polygon =
+            event.layer;
+
+        if (
+            overlapsExistingLot(
+                polygon
+            )
+        ) {
+
+            window.showErrorNotification(
+                'This lot overlaps with an existing lot.'
+            );
+
+            map.removeLayer(
+                polygon
+            );
+
+            return;
+        }
+
+        setNewLotPolygon(
+            polygon
+        );
+
+        drawnItems.addLayer(
+            polygon
+        );
+
+        if (
+            polygon.editing &&
+            typeof polygon
+                .editing
+                .enable ===
+                'function'
+        ) {
+
+            polygon.editing.enable();
+
+            enableVertexSnapping(
+                polygon
+            );
+        }
+
+        setDrawPolygon(
+            null
+        );
+
+        setCurrentDrawSnapPoint(
+            null
+        );
+
+        removeSnapMarker();
+
+        cancelLotButton.style.display =
+            'none';
+
+        confirmLotButton.style.display =
+            'none';
+
+        undoLotPointButton.style.display =
+            'none';
+
+        if (lotDetailsPanel) {
+
+            lotDetailsPanel.style.display =
+                'flex';
+        }
+    }
+);
+
     // =========================
     // UNDO LAST LOT POINT
     // =========================
