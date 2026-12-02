@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Activity;
 use App\Models\Lot;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ActivityController extends Controller
 {
@@ -281,6 +282,17 @@ public function show(Activity $activity)
         compact('activity')
     );
 }
+
+public function edit(Activity $activity)
+{
+    $activity->load('lot');
+
+    return view(
+        'activities.edit',
+        compact('activity')
+    );
+}
+
 public function create(Request $request)
 {
     $selectedLot =
@@ -395,6 +407,7 @@ public function update(
 ) {
     $validated =
         $request->validate([
+            'updated_at' => ['required', 'date'],
             'lot_id' => [
                 'required',
                 'exists:lots,id',
@@ -423,9 +436,24 @@ public function update(
             ],
         ]);
 
-    $activity->update(
-        $validated
-    );
+    $conflict = DB::transaction(function () use ($activity, &$validated) {
+        $current = Activity::query()->lockForUpdate()->findOrFail($activity->id);
+
+        if ($current->updated_at->toISOString() !== \Illuminate\Support\Carbon::parse($validated['updated_at'])->toISOString()) {
+            return true;
+        }
+
+        unset($validated['updated_at']);
+        $current->update($validated);
+
+        return false;
+    });
+
+    if ($conflict) {
+        return back()
+            ->withInput()
+            ->withErrors(['conflict' => 'This activity was changed by someone else. Reload the page before saving.']);
+    }
 
 return redirect()
     ->route('activities.index')

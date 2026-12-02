@@ -174,29 +174,13 @@
                             @enderror
                         </div>
 
-<div class="mb-4">
-    <label
-        for="scheduled_date"
-        class="form-label"
-    >
-        Schedule Date
-    </label>
-
-    <input
-        type="date"
-        id="scheduled_date"
-        name="scheduled_date"
-        value="{{ old('scheduled_date') }}"
-        class="form-control @error('scheduled_date') is-invalid @enderror"
-        required
-    >
-
-    @error('scheduled_date')
-        <div class="invalid-feedback">
-            {{ $message }}
-        </div>
-    @enderror
-</div>
+<x-date-picker
+    name="scheduled_date"
+    label="Schedule Date"
+    :value="old('scheduled_date')"
+    :required="true"
+    wrapper-class="mb-4"
+/>
 
                         <div class="d-flex justify-content-end gap-2">
 
@@ -232,5 +216,9 @@
     </div>
 
 </div>
+
+@push('scripts')
+    @vite('resources/js/activities/forms.js')
+@endpush
 
 @endsection

@@ -1,6 +1,7 @@
 import {
     setButtonLoading
 } from '../button-loading';
+import { updateLot, deleteLot } from '../lots/api.js';
 
 export const setupLotEditing = ({
     map,
@@ -51,6 +52,11 @@ const editLotTag =
 const editLotName =
     document.getElementById(
         'edit-lot-name'
+    );
+
+const editLotTreeCount =
+    document.getElementById(
+        'edit-lot-tree-count'
     );
 
 const editLotDescription =
@@ -236,6 +242,9 @@ editLotDetailsButton?.addEventListener(
         editLotName.value =
             lot.lot_name ?? '';
 
+        editLotTreeCount.value =
+            lot.tree_count ?? 0;
+
         editLotDescription.value =
             lot.description ?? '';
 
@@ -358,31 +367,7 @@ setButtonLoading(
     true,
     'Deleting...'
 );
-                    const response =
-                        await fetch(
-                            `/map/lots/${selectedLot.id}`,
-                            {
-                                method:
-                                    'DELETE',
-
-                                headers: {
-                                    'X-CSRF-TOKEN':
-                                        document
-                                            .querySelector(
-                                                'meta[name="csrf-token"]'
-                                            )
-                                            .getAttribute(
-                                                'content'
-                                            ),
-
-                                    'Accept':
-                                        'application/json',
-
-                                    'X-Requested-With':
-                                        'XMLHttpRequest'
-                                }
-                            }
-                        );
+                    const response = await deleteLot(selectedLot.id);
 
 if (!response.ok) {
 
@@ -518,36 +503,18 @@ if (
 
         try {
 
-            response =
-                await fetch(
-                    `/map/lots/${lotId}`,
-                    {
-                        method: 'PUT',
+            response = await updateLot(lotId, {
+                                updated_at:
+                                    selectedLot.lot.updated_at,
 
-                        headers: {
-                            'Content-Type':
-                                'application/json',
-
-                            'X-CSRF-TOKEN':
-                                document
-                                    .querySelector(
-                                        'meta[name="csrf-token"]'
-                                    )
-                                    .getAttribute(
-                                        'content'
-                                    ),
-
-                            Accept:
-                                'application/json'
-                        },
-
-                        body:
-                            JSON.stringify({
                                 lot_tag:
                                     editLotTag.value.trim(),
 
                                 lot_name:
                                     editLotName.value.trim(),
+
+                                tree_count:
+                                    Number(editLotTreeCount.value),
 
                                 description:
                                     editLotDescription.value.trim(),
@@ -562,9 +529,7 @@ if (
                                     getLotViewpointCoordinates(
                                         selectedLot
                                     )
-                            })
-                    }
-                );
+                            });
 
 } catch (error) {
 
@@ -637,25 +602,21 @@ if (!response.ok) {
         editLotDetailsPanel.style.display =
             'none';
 
-        setSelectedLot(
-            null
-        );
+        // Reopen the details panel from the in-memory lot immediately. The
+        // edited polygon and form values already represent the saved state;
+        // reloading every lot here made the panel wait on a second request.
+        selectedLot.lot = {
+            ...selectedLot.lot,
+            lot_tag: editLotTag.value.trim(),
+            lot_name: editLotName.value.trim(),
+            tree_count: Number(editLotTreeCount.value),
+            description: editLotDescription.value.trim(),
+            status: editLotStatus.value,
+        };
+        selectedLot.lot_tag = selectedLot.lot.lot_tag;
 
-        await loadExistingLots();
-
-        const updatedLot =
-            existingLots.find(
-                lot =>
-                    lot.id === lotId
-            );
-
-        if (updatedLot) {
-
-            await selectLot(
-                updatedLot
-            );
-
-        }
+        setSelectedLot(null);
+        await selectLot(selectedLot);
 setButtonLoading(
     saveLotEditButton,
     false
@@ -667,6 +628,7 @@ setButtonLoading(
             title: 'Lot updated successfully.',
             background: '#0E5C17',
             color: '#FFFFFF',
+            showCloseButton: true,
             showConfirmButton: false,
             timer: 3000,
             timerProgressBar: true,

@@ -216,6 +216,10 @@
                     </th>
 
                     <th>
+                        Trees
+                    </th>
+
+                    <th>
                         Description
                     </th>
 
@@ -241,7 +245,7 @@
                 <tr>
 
                     <td
-                        colspan="6"
+                        colspan="7"
                         class="text-center py-4"
                     >
                         <x-loading
@@ -274,5 +278,9 @@
     </div>
 
 </div>
+
+@push('scripts')
+    @vite('resources/js/lots/index.js')
+@endpush
 
 @endsection

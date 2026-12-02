@@ -19,6 +19,9 @@
             {{ $lot->lot_name }}
         </td>
 
+        <td>
+            {{ number_format($lot->tree_count ?? 0) }}
+        </td>
 
         {{-- DESCRIPTION --}}
         <td title="{{ $lot->description ?? '—' }}">
@@ -149,7 +152,7 @@
 @empty
 
     <x-table-empty
-        :colspan="6"
+        :colspan="7"
         message="No lots found."
     />
 

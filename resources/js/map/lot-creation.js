@@ -1,26 +1,11 @@
-import L from 'leaflet';
+import { createLot } from '../lots/api.js';
 
 export const setupLotCreation = ({
-    map,
     drawnItems,
 
     getNewLotPolygon,
     setNewLotPolygon,
-
-    getDrawPolygon,
-    setDrawPolygon,
-
-    getCurrentDrawSnapPoint,
-    setCurrentDrawSnapPoint,
-
-    findSnapPoint,
     overlapsExistingLot,
-    enableVertexSnapping,
-    removeSnapMarker,
-    showSnapMarker,
-
-    showExistingLotBorders,
-    hideExistingLotBorders,
 
     getViewpoints,
     clearViewpoints,
@@ -29,441 +14,21 @@ export const setupLotCreation = ({
 
     elements: {
         createLotButton,
-        cancelLotButton,
-        confirmLotButton,
-        undoLotPointButton,
         cancelLotDetails,
         saveLotButton,
         lotDetailsPanel
     }
 }) => {
 
-    // =========================
-    // RESET LOT CREATION
-    // =========================
-
     const resetLotCreation = () => {
-
-        hideExistingLotBorders();
-
-        const drawPolygon =
-            getDrawPolygon();
-
-        if (drawPolygon) {
-
-            drawPolygon.disable();
-
-            if (drawPolygon._poly) {
-
-                map.removeLayer(
-                    drawPolygon._poly
-                );
-
-            }
-
-        }
-
-        removeSnapMarker();
-
         drawnItems.clearLayers();
-
         clearViewpoints();
-
-        setDrawPolygon(
-            null
-        );
-
-        setNewLotPolygon(
-            null
-        );
-
-        setCurrentDrawSnapPoint(
-            null
-        );
+        setNewLotPolygon(null);
 
         if (lotDetailsPanel) {
-
-            lotDetailsPanel.style.display =
-                'none';
-
+            lotDetailsPanel.style.display = 'none';
         }
-
-        cancelLotButton.style.display =
-            'none';
-
-        confirmLotButton.style.display =
-            'none';
-
-        undoLotPointButton.style.display =
-            'none';
-
-        createLotButton.style.display =
-            'block';
-
     };
-
-// =========================
-// START LOT DRAWING
-// =========================
-
-const startLotDrawing = () => {
-
-    showExistingLotBorders();
-
-    setNewLotPolygon(
-        null
-    );
-
-    setCurrentDrawSnapPoint(
-        null
-    );
-
-    createLotButton.style.display =
-        'none';
-
-    cancelLotButton.style.display =
-        'block';
-
-    confirmLotButton.style.display =
-        'block';
-
-    undoLotPointButton.style.display =
-        'block';
-
-const drawPolygon =
-    new L.Draw.Polygon(
-        map,
-        {
-                allowIntersection:
-                    false,
-
-                shapeOptions: {
-                    color:
-                        '#3388ff',
-
-                    weight:
-                        3
-                }
-            }
-        );
-
-    const originalAddVertex =
-        drawPolygon
-            .addVertex
-            .bind(
-                drawPolygon
-            );
-
-    drawPolygon.addVertex =
-        latlng => {
-
-            const currentDrawSnapPoint =
-                getCurrentDrawSnapPoint();
-
-            originalAddVertex(
-                currentDrawSnapPoint ||
-                latlng
-            );
-
-        };
-
-    setDrawPolygon(
-        drawPolygon
-    );
-
-    drawPolygon.enable();
-
-};
-
-// =========================
-// FINISH DRAWING LOT
-// =========================
-
-map.on(
-    L.Draw.Event.CREATED,
-    event => {
-
-        const drawPolygon =
-            getDrawPolygon();
-
-        if (!drawPolygon) {
-            return;
-        }
-
-        const polygon =
-            event.layer;
-
-        if (
-            overlapsExistingLot(
-                polygon
-            )
-        ) {
-
-            window.showErrorNotification(
-                'This lot overlaps with an existing lot.'
-            );
-
-            map.removeLayer(
-                polygon
-            );
-
-            return;
-        }
-
-        setNewLotPolygon(
-            polygon
-        );
-
-        drawnItems.addLayer(
-            polygon
-        );
-
-        if (
-            polygon.editing &&
-            typeof polygon
-                .editing
-                .enable ===
-                'function'
-        ) {
-
-            polygon.editing.enable();
-
-            enableVertexSnapping(
-                polygon
-            );
-        }
-
-        setDrawPolygon(
-            null
-        );
-
-        setCurrentDrawSnapPoint(
-            null
-        );
-
-        removeSnapMarker();
-
-        cancelLotButton.style.display =
-            'none';
-
-        confirmLotButton.style.display =
-            'none';
-
-        undoLotPointButton.style.display =
-            'none';
-
-        if (lotDetailsPanel) {
-
-            lotDetailsPanel.style.display =
-                'flex';
-        }
-    }
-);
-
-    // =========================
-    // UNDO LAST LOT POINT
-    // =========================
-
-    undoLotPointButton?.addEventListener(
-        'click',
-        () => {
-
-            const drawPolygon =
-                getDrawPolygon();
-
-            if (
-                !drawPolygon ||
-                !drawPolygon._markers ||
-                drawPolygon._markers.length ===
-                    0
-            ) {
-                return;
-            }
-
-            drawPolygon
-                .deleteLastVertex();
-
-        }
-    );
-
-    // =========================
-    // SNAP VISUAL INDICATOR
-    // =========================
-
-    map.on(
-        'mousemove',
-        event => {
-
-            const drawPolygon =
-                getDrawPolygon();
-
-            if (!drawPolygon) {
-                return;
-            }
-
-            const snapPoint =
-                findSnapPoint(
-                    event.latlng
-                );
-
-            setCurrentDrawSnapPoint(
-                snapPoint || null
-            );
-
-            if (snapPoint) {
-
-                showSnapMarker(
-                    snapPoint
-                );
-
-            } else {
-
-                removeSnapMarker();
-
-            }
-
-        }
-    );
-
-    // =========================
-    // CONFIRM LOT
-    // =========================
-
-    confirmLotButton?.addEventListener(
-        'click',
-        () => {
-
-            const drawPolygon =
-                getDrawPolygon();
-
-            if (
-                !drawPolygon ||
-                !drawPolygon._poly
-            ) {
-                return;
-            }
-
-            const latlngs =
-                drawPolygon
-                    ._poly
-                    .getLatLngs();
-
-            if (
-                latlngs.length < 3
-            ) {
-
-                alert(
-                    'Draw at least three points.'
-                );
-
-                return;
-
-            }
-
-            const polygon =
-                L.polygon(
-                    latlngs,
-                    {
-                        color:
-                            '#0098c7',
-
-                        weight:
-                            2,
-
-                        fillOpacity:
-                            0.15
-                    }
-                );
-
-            if (
-                overlapsExistingLot(
-                    polygon
-                )
-            ) {
-
-                alert(
-                    'This lot overlaps with an existing lot.'
-                );
-
-                return;
-
-            }
-
-            drawPolygon.disable();
-
-            if (drawPolygon._poly) {
-
-                map.removeLayer(
-                    drawPolygon._poly
-                );
-
-            }
-
-            setNewLotPolygon(
-                polygon
-            );
-
-            drawnItems.addLayer(
-                polygon
-            );
-
-            if (
-                polygon.editing &&
-                typeof polygon
-                    .editing
-                    .enable ===
-                    'function'
-            ) {
-
-                polygon.editing.enable();
-
-                enableVertexSnapping(
-                    polygon
-                );
-
-            }
-
-            setDrawPolygon(
-                null
-            );
-
-            setCurrentDrawSnapPoint(
-                null
-            );
-
-            removeSnapMarker();
-
-            cancelLotButton.style.display =
-                'none';
-
-            confirmLotButton.style.display =
-                'none';
-
-            undoLotPointButton.style.display =
-                'none';
-
-            if (lotDetailsPanel) {
-
-                lotDetailsPanel.style.display =
-                    'flex';
-
-            }
-
-        }
-    );
-
-    // =========================
-    // CANCEL WHILE DRAWING
-    // =========================
-
-    cancelLotButton?.addEventListener(
-        'click',
-        () => {
-
-            resetLotCreation();
-
-        }
-    );
 
     // =========================
     // CANCEL FROM DETAILS PANEL
@@ -492,7 +57,7 @@ map.on(
             if (!newLotPolygon) {
 
                 alert(
-                    'Please draw a lot first.'
+                    'Enter coordinates for the lot boundary first.'
                 );
 
                 return;
@@ -543,6 +108,14 @@ map.on(
                 document
                     .getElementById(
                         'lot-name'
+                    )
+                    .value
+            );
+            formData.append(
+                'tree_count',
+                document
+                    .getElementById(
+                        'lot-tree-count'
                     )
                     .value
             );
@@ -611,31 +184,7 @@ map.on(
                 }
             );
 
-            const response =
-                await fetch(
-                    '/lots',
-                    {
-                        method:
-                            'POST',
-
-                        headers: {
-                            'X-CSRF-TOKEN':
-                                document
-                                    .querySelector(
-                                        'meta[name="csrf-token"]'
-                                    )
-                                    .getAttribute(
-                                        'content'
-                                    ),
-
-                            'Accept':
-                                'application/json'
-                        },
-
-                        body:
-                            formData
-                    }
-                );
+            const response = await createLot(formData);
 
             const contentType =
                 response.headers.get(
@@ -742,6 +291,12 @@ map.on(
 
             document
                 .getElementById(
+                    'lot-tree-count'
+                )
+                .value = '0';
+                
+            document
+                .getElementById(
                     'lot-description'
                 )
                 .value = '';
@@ -753,9 +308,6 @@ map.on(
         }
     );
 
-    return {
-    resetLotCreation,
-    startLotDrawing
-};
+    return { resetLotCreation };
 
 };

@@ -115,22 +115,12 @@
                         </div>
 
 
-                        <div class="mb-3">
-
-                            <label
-                                for="activity-date"
-                                class="form-label small fw-semibold"
-                            >
-                                Specific Date
-                            </label>
-
-                            <input
-                                type="date"
-                                id="activity-date"
-                                class="form-control"
-                            >
-
-                        </div>
+                        <x-date-picker
+                            name="activity-date"
+                            label="Specific Date"
+                            wrapper-class="mb-3"
+                            label-class="form-label small fw-semibold"
+                        />
 
 
                         <div class="mb-3">
@@ -353,5 +343,9 @@
     </div>
 
 </div>
+
+@push('scripts')
+    @vite('resources/js/activities/index.js')
+@endpush
 
 @endsection

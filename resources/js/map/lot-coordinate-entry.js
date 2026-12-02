@@ -1,4 +1,5 @@
 import L from 'leaflet';
+import { createCoordinatePreview } from './coordinate-preview.js';
 
 export const setupLotCoordinateEntry = ({
     map,
@@ -24,36 +25,13 @@ export const setupLotCoordinateEntry = ({
         lotDetailsPanel
     } = elements;
 
-    let previewPolygon = null;
-    let previewMarkers = [];
+    const preview = createCoordinatePreview(drawnItems);
 
     // =========================
     // CLEAR PREVIEW
     // =========================
 
-    const clearPreview = () => {
-
-        if (previewPolygon) {
-
-            drawnItems.removeLayer(
-                previewPolygon
-            );
-
-            previewPolygon = null;
-        }
-
-        previewMarkers.forEach(
-            marker => {
-
-                drawnItems.removeLayer(
-                    marker
-                );
-
-            }
-        );
-
-        previewMarkers = [];
-    };
+    const clearPreview = preview.clear;
 
     // =========================
     // GET COORDINATES
@@ -109,51 +87,9 @@ export const setupLotCoordinateEntry = ({
 
     const updatePreview = () => {
 
-        clearPreview();
-
         const coordinates =
             getCoordinates();
-
-        coordinates.forEach(
-            coordinate => {
-
-                const marker =
-                    L.circleMarker(
-                        coordinate,
-                        {
-                            radius: 6,
-                            weight: 2,
-                            fillOpacity: 1
-                        }
-                    );
-
-                drawnItems.addLayer(
-                    marker
-                );
-
-                previewMarkers.push(
-                    marker
-                );
-
-            }
-        );
-
-        if (coordinates.length < 2) {
-            return;
-        }
-
-        previewPolygon =
-            L.polygon(
-                coordinates,
-                {
-                    weight: 2,
-                    fillOpacity: 0.15
-                }
-            );
-
-        drawnItems.addLayer(
-            previewPolygon
-        );
+        preview.render(coordinates);
     };
 
     // =========================

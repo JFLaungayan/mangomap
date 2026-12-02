@@ -228,4 +228,8 @@
 
 </div>
 
+@push('scripts')
+    @vite('resources/js/users/index.js')
+@endpush
+
 @endsection

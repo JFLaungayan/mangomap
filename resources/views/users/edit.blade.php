@@ -18,6 +18,11 @@
 
                 @csrf
                 @method('PUT')
+                <input type="hidden" name="updated_at" value="{{ $user->updated_at->toISOString() }}">
+
+                @error('conflict')
+                    <div class="alert alert-warning" role="alert">{{ $message }}</div>
+                @enderror
 
                 {{-- Username --}}
                 <div class="mb-3">

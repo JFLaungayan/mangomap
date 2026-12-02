@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\User;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class UserController extends Controller
 {
@@ -81,13 +82,31 @@ $users = $query
         # Rule:unique is equivalent to unique:users,username that checks if the submitted data already exist in the database though ->ignore adds
         # another logic that ignores the $user->id which makes it convenient for updating/editing
         $validated = $request->validate([
+            'updated_at' => ['required', 'date'],
             'username' => ['required', 'string', 'max:255', Rule::unique('users', 'username')->ignore($user->id),],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id),],
             'role' => ['required', 'in:Admin,Staff'],
             'status' => ['required', 'in:Active,Inactive']
         ]);
 
-        $user->update($validated);
+        $conflict = DB::transaction(function () use ($user, &$validated) {
+            $current = User::query()->lockForUpdate()->findOrFail($user->id);
+
+            if ($current->updated_at->toISOString() !== \Illuminate\Support\Carbon::parse($validated['updated_at'])->toISOString()) {
+                return true;
+            }
+
+            unset($validated['updated_at']);
+            $current->update($validated);
+
+            return false;
+        });
+
+        if ($conflict) {
+            return back()
+                ->withInput()
+                ->withErrors(['conflict' => 'This user was changed by someone else. Reload the page before saving.']);
+        }
 
         return redirect()
             ->route('users.index')

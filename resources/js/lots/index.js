@@ -1,4 +1,5 @@
-import { initSearch } from './search.js';
+import { initSearch } from '../components/search.js';
+import { deleteLot } from './api.js';
 
 const lotsPage = document.getElementById('lots-page');
 
@@ -18,6 +19,10 @@ if (lotsPage) {
         pagination: document.getElementById('lot-pagination'),
     });
     const loadLots = () => search.load();
+
+    window.setInterval(() => {
+        if (document.visibilityState === 'visible') search.refresh();
+    }, 30_000);
 
     tableBody.addEventListener(
         'click',
@@ -78,31 +83,7 @@ if (lotsPage) {
                     preConfirm:
                         async () => {
 
-                            const response =
-                                await fetch(
-                                    `/map/lots/${lotId}`,
-                                    {
-                                        method:
-                                            'DELETE',
-
-                                        headers: {
-                                            'X-CSRF-TOKEN':
-                                                document
-                                                    .querySelector(
-                                                        'meta[name="csrf-token"]'
-                                                    )
-                                                    .getAttribute(
-                                                        'content'
-                                                    ),
-
-                                            'Accept':
-                                                'application/json',
-
-                                            'X-Requested-With':
-                                                'XMLHttpRequest'
-                                        }
-                                    }
-                                );
+                            const response = await deleteLot(lotId);
 
                             if (
                                 !response.ok

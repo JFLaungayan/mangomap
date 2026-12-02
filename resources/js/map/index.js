@@ -2,14 +2,16 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet-draw';
 import 'leaflet-draw/dist/leaflet.draw.css';
-import {setupPanorama} from './map/panorama';
-import { createLotGeometry } from './map/lot-geometry';
-import { setupViewpoints } from './map/viewpoints';
-import { setupLotDisplay } from './map/lot-display';
-import { setupLotEditing } from './map/lot-editing';
-import { setupLotCreation } from './map/lot-creation';
-import { setupLotCoordinateEntry } from './map/lot-coordinate-entry';
-import { setupLotSearch } from './map/lot-search';
+import { setupPanorama } from './panorama.js';
+import { createLotGeometry } from './lot-geometry.js';
+import { setupViewpoints } from './viewpoints.js';
+import { setupLotDisplay } from './lot-display.js';
+import { setupLotEditing } from './lot-editing.js';
+import { setupLotCreation } from './lot-creation.js';
+import { setupLotCoordinateEntry } from './lot-coordinate-entry.js';
+import { setupLotSearch } from './lot-search.js';
+import { createLotSelector } from './lot-selection.js';
+import { openRequestedMapAction } from './map-actions.js';
 
 const mapElement = document.getElementById('map');
 
@@ -89,10 +91,9 @@ if (mapElement) {
     const existingLots = [];
     let selectedLot = null;
     let editingExistingLot = false;
+    let selectLot;
 
-    let drawPolygon = null;
     let newLotPolygon = null;
-    let currentDrawSnapPoint = null;
 
     const {
         findSnapPoint,
@@ -109,130 +110,6 @@ if (mapElement) {
 // SELECT EXISTING LOT
 // =========================
 
-const selectLot = async (lotObject) => {
-
-    // =========================
-    // CANCEL CURRENT EDIT
-    // =========================
-
-    if (
-        selectedLot &&
-        editingExistingLot
-    ) {
-
-        const clickedLotId =
-            lotObject.id;
-
-        // Stop polygon editing
-        if (
-            selectedLot.polygon.editing &&
-            selectedLot.polygon.editing.enabled()
-        ) {
-
-            selectedLot
-                .polygon
-                .editing
-                .disable();
-
-        }
-
-        // Remove viewpoints from the lot being cancelled
-        selectedLot.viewpointMarkers.forEach(
-            marker => {
-
-                if (map.hasLayer(marker)) {
-                    map.removeLayer(marker);
-                }
-
-            }
-        );
-
-        selectedLot.viewpointMarkers = [];
-
-        editingExistingLot =
-            false;
-
-        // Reload lots to discard unsaved changes
-        await loadExistingLots();
-
-        selectedLot =
-            null;
-
-        // Get the freshly loaded version
-        // of the lot that was clicked
-        lotObject =
-            existingLots.find(
-                lot =>
-                    lot.id === clickedLotId
-            );
-
-        if (!lotObject) {
-            return;
-        }
-
-    }
-
-    // =========================
-    // CLOSE CURRENT LOT
-    // =========================
-
-    if (selectedLot) {
-
-        deselectLot(
-            selectedLot
-        );
-
-    }
-
-    selectedLot =
-        lotObject;
-
-    showSelectedLot(
-        lotObject
-    );
-
-lotObject.polygon.bringToFront();
-
-// =========================
-// SHOW DETAILS
-// =========================
-
-showLotDetails(
-    lotObject.lot
-);
-
-// =========================
-// FOCUS SELECTED LOT
-// =========================
-
-requestAnimationFrame(() => {
-
-    const panelWidth =
-        viewLotDetailsPanel
-            ?.getBoundingClientRect()
-            .width ?? 0;
-
-map.fitBounds(
-    lotObject.polygon.getBounds(),
-    {
-        paddingTopLeft: [
-            80,
-            80
-        ],
-
-        paddingBottomRight: [
-            panelWidth + 80,
-            80
-        ],
-
-        maxZoom: 20,
-
-        animate: false
-    }
-);
-});
-
-};
     // =========================
     // BUTTONS
     // =========================
@@ -241,20 +118,6 @@ map.fitBounds(
         document.getElementById(
             'create-lot-button'
         );
-    const cancelLotButton =
-        document.getElementById(
-            'cancel-lot-button'
-        );
-
-    const confirmLotButton =
-        document.getElementById(
-            'confirm-lot-button'
-        );
-    const undoLotPointButton =
-        document.getElementById(
-            'undo-lot-point-button'
-        );
-
     const cancelLotDetails =
         document.getElementById(
             'cancel-lot-details'
@@ -348,6 +211,20 @@ onLotClick: lotObject => {
     );
 
 }
+});
+
+selectLot = createLotSelector({
+    map,
+    existingLots,
+    getSelectedLot: () => selectedLot,
+    setSelectedLot: value => { selectedLot = value; },
+    getEditingExistingLot: () => editingExistingLot,
+    setEditingExistingLot: value => { editingExistingLot = value; },
+    loadExistingLots,
+    deselectLot,
+    showSelectedLot,
+    showLotDetails,
+    detailsPanel: viewLotDetailsPanel,
 });
 
 // =========================
@@ -561,10 +438,7 @@ const {
 // LOT CREATION
 // =========================
 
-    const {
-        startLotDrawing
-    } = setupLotCreation({
-    map,
+    setupLotCreation({
     drawnItems,
 
     getNewLotPolygon: () =>
@@ -574,29 +448,7 @@ const {
         newLotPolygon = value;
     },
 
-    getDrawPolygon: () =>
-        drawPolygon,
-
-    setDrawPolygon: value => {
-        drawPolygon = value;
-    },
-
-    getCurrentDrawSnapPoint: () =>
-        currentDrawSnapPoint,
-
-    setCurrentDrawSnapPoint: value => {
-        currentDrawSnapPoint =
-            value;
-    },
-
-    findSnapPoint,
     overlapsExistingLot,
-    enableVertexSnapping,
-    removeSnapMarker,
-    showSnapMarker,
-
-    showExistingLotBorders,
-    hideExistingLotBorders,
 
     getViewpoints,
     clearViewpoints,
@@ -605,9 +457,6 @@ const {
 
     elements: {
         createLotButton,
-        cancelLotButton,
-        confirmLotButton,
-        undoLotPointButton,
         cancelLotDetails,
         saveLotButton,
         lotDetailsPanel
@@ -621,102 +470,9 @@ const {
 
 createLotButton?.addEventListener(
     'click',
-    async () => {
+    () => {
 
-        const result =
-            await Swal.fire({
-
-                title: 'Create Lot',
-
-                text:
-                    'Choose how you want to define the lot boundary.',
-
-                showCancelButton: true,
-                showDenyButton: true,
-
-                confirmButtonText:
-                    'Draw Lot',
-
-                denyButtonText:
-                    'Enter Coordinates',
-
-                cancelButtonText:
-                    'Cancel',
-
-                confirmButtonColor:
-                    '#198754',
-
-                denyButtonColor:
-                    '#0d6efd',
-
-                cancelButtonColor:
-                    '#6c757d',
-
-                customClass: {
-                    actions:
-                        'create-lot-actions',
-
-                    confirmButton:
-                        'create-lot-action-button',
-
-                    denyButton:
-                        'create-lot-action-button',
-
-                    cancelButton:
-                        'create-lot-action-button'
-                },
-
-                didOpen: () => {
-
-                    const addHelpButton = (
-                        button,
-                        message
-                    ) => {
-
-                        const helpButton =
-                            document.createElement(
-                                'span'
-                            );
-
-                        helpButton.className =
-                            'create-lot-help';
-
-                        helpButton.textContent =
-                            '?';
-
-                        helpButton.title =
-                            message;
-
-                        button.appendChild(
-                            helpButton
-                        );
-                    };
-
-                    addHelpButton(
-                        Swal.getConfirmButton(),
-                        'Draw the lot boundary manually by placing points on the map.'
-                    );
-
-                    addHelpButton(
-                        Swal.getDenyButton(),
-                        'Create the lot boundary by entering latitude and longitude coordinates.'
-                    );
-
-                }
-            });
-
-        if (result.isConfirmed) {
-
-            startLotDrawing();
-
-            return;
-        }
-
-        if (result.isDenied) {
-
-            openCoordinateEntry();
-
-        }
+        openCoordinateEntry();
 
     }
 );
@@ -757,104 +513,41 @@ viewLotDetailsPanel?.addEventListener(
 // REQUESTED MAP ACTION
 // =========================
 
-const openRequestedMapAction =
-    async () => {
-
-        const params =
-            new URLSearchParams(
-                window.location.search
-            );
-
-        const requestedAction =
-            params.get(
-                'action'
-            );
-
-        const requestedLotId =
-            Number(
-                params.get(
-                    'lot'
-                )
-            );
-// =========================
-// SCHEDULE ACTIVITY
-// =========================
-
-if (
-    requestedAction ===
-    'schedule-activity'
-) {
-
-    activityScheduling
-        ?.startSchedulingMode();
-
-    return;
-}
-
-        // =========================
-        // CREATE LOT
-        // =========================
-
-        if (
-            requestedAction ===
-            'create'
-        ) {
-
-            createLotButton?.click();
-
-            return;
-        }
-
-
-        // =========================
-        // VIEW / EDIT LOT
-        // =========================
-
-        if (!requestedLotId) {
-            return;
-        }
-
-        const lotObject =
-            existingLots.find(
-                lot =>
-                    lot.id ===
-                    requestedLotId
-            );
-
-        if (!lotObject) {
-            return;
-        }
-
-        await selectLot(
-            lotObject
-        );
-
-        // =========================
-        // EDIT LOT
-        // =========================
-
-        if (
-            requestedAction ===
-            'edit'
-        ) {
-
-            editLotDetailsButton
-                ?.click();
-
-        }
-
-    };
-
-
-
 // =========================
 // INITIAL LOAD
 // =========================
 
 loadExistingLots()
-    .then(
-        openRequestedMapAction
-    );
+    .then(() => openRequestedMapAction({
+        search: window.location.search,
+        existingLots,
+        selectLot,
+        createLotButton,
+        editLotButton: editLotDetailsButton,
+        scheduleLotActivityButton,
+    }));
+
+// Refresh map data when idle. Avoid rebuilding layers while a lot is selected
+// or being edited so the refresh cannot interrupt an in-progress interaction.
+window.setInterval(() => {
+    if (
+        document.visibilityState === 'visible' &&
+        !editingExistingLot
+    ) {
+        const selectedLotId = selectedLot?.id;
+        const activeTab = document.querySelector('.lot-panel-tab.active')?.dataset.lotTab;
+
+        loadExistingLots().then(async () => {
+            if (!selectedLotId) return;
+
+            const refreshedLot = existingLots.find(lot => lot.id === selectedLotId);
+            if (!refreshedLot) return;
+
+            await selectLot(refreshedLot);
+            setLotPanelTab(activeTab || 'details');
+        });
+    }
+}, 30_000);
 
 
 }

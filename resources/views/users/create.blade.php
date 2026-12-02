@@ -229,4 +229,8 @@
 
 </div>
 
+@push('scripts')
+    @vite('resources/js/users/forms.js')
+@endpush
+
 @endsection

@@ -3,6 +3,12 @@ import * as turf from '@turf/turf';
 import {
     setButtonLoading
 } from '../button-loading';
+import {
+    renderSavedViewpoints,
+    renderDraftViewpoints,
+} from './viewpoint-list-view.js';
+import { createViewpoint, deleteViewpoint } from './viewpoint-api.js';
+import { createViewpointIcon, setupViewpointMap } from './viewpoint-map.js';
 
 export const setupViewpoints = ({
     map,
@@ -97,113 +103,8 @@ const saveNewViewpointButton =
     let placingExistingViewpoint = false;
     let viewpoints = [];
 
-    // =========================
-    // VIEWPOINT ICON
-    // =========================
-
-    const createViewpointIcon = () => {
-
-        return L.divIcon({
-            className: 'viewpoint-map-pin',
-
-            html: `
-                <div class="viewpoint-pin">
-                    <span class="material-icons">
-                        photo_camera
-                    </span>
-                </div>
-            `,
-
-            iconSize: [36, 46],
-            iconAnchor: [18, 46]
-        });
-
-    };
-
-    const renderSavedViewpointList = (
-        lotObject
-    ) => {
-
-        if (!savedViewpointList) {
-            return;
-        }
-
-        savedViewpointList.innerHTML = '';
-
-        const savedViewpoints =
-            lotObject.lot.viewpoints ?? [];
-
-        savedViewpoints.forEach(
-            (viewpoint, index) => {
-
-                const coordinates =
-                    typeof viewpoint.coordinates === 'string'
-                        ? JSON.parse(viewpoint.coordinates)
-                        : viewpoint.coordinates;
-
-                const item =
-                    document.createElement('div');
-
-                item.className =
-                    'lot-viewpoint-item';
-
-item.innerHTML = `
-    <div class="lot-saved-viewpoint">
-
-        <div class="lot-saved-viewpoint-info">
-
-            <span class="material-icons">
-                three_sixty
-            </span>
-
-            <div>
-                <div class="fw-semibold">
-                    Viewpoint ${index + 1}
-                </div>
-
-                <div class="text-muted small">
-                    ${Number(coordinates.lat).toFixed(7)},
-                    ${Number(coordinates.lng).toFixed(7)}
-                </div>
-            </div>
-
-        </div>
-
-        <div class="lot-saved-viewpoint-actions">
-
-<button
-    type="button"
-    class="btn viewpoint-action-button viewpoint-view-button view-saved-viewpoint"
-    data-index="${index}"
->
-    <span class="material-icons">
-        visibility
-    </span>
-    View
-</button>
-
-<button
-    type="button"
-    class="btn viewpoint-action-button viewpoint-delete-button delete-saved-viewpoint"
-    data-index="${index}"
->
-    <span class="material-icons">
-        delete
-    </span>
-    Delete
-</button>
-
-        </div>
-
-    </div>
-`;
-
-                savedViewpointList.appendChild(item);
-
-            }
-        );
-
-    };
+    const renderSavedViewpointList = lotObject =>
+        renderSavedViewpoints(savedViewpointList, lotObject);
 savedViewpointList?.addEventListener(
     'click',
     async event => {
@@ -316,31 +217,7 @@ savedViewpointList?.addEventListener(
 
         try {
 
-            response =
-                await fetch(
-                    `/map/lots/${selectedLot.id}/viewpoints/${viewpoint.id}`,
-                    {
-                        method:
-                            'DELETE',
-
-                        headers: {
-                            'X-CSRF-TOKEN':
-                                document
-                                    .querySelector(
-                                        'meta[name="csrf-token"]'
-                                    )
-                                    .getAttribute(
-                                        'content'
-                                    ),
-
-                            Accept:
-                                'application/json',
-
-                            'X-Requested-With':
-                                'XMLHttpRequest'
-                        }
-                    }
-                );
+            response = await deleteViewpoint(selectedLot.id, viewpoint.id);
 
         } catch (error) {
 
@@ -453,310 +330,25 @@ savedViewpointList?.addEventListener(
 
     }
 );
-    // =========================
-    // SHOW SAVED VIEWPOINTS
-    // =========================
-
-const showLotViewpoints = (
-    lotObject
-) => {
-
-    if (
-        lotObject.viewpointMarkers.length > 0
-    ) {
-        renderSavedViewpointList(
-            lotObject
-        );
-
-        return;
-    }
-
-        const savedViewpoints =
-            lotObject.lot.viewpoints ?? [];
-
-        savedViewpoints.forEach(
-            viewpoint => {
-
-                let coordinates =
-                    viewpoint.coordinates;
-
-                if (
-                    typeof coordinates ===
-                    'string'
-                ) {
-                    coordinates =
-                        JSON.parse(
-                            coordinates
-                        );
-                }
-
-                const marker =
-                    L.marker(
-                        [
-                            Number(
-                                coordinates.lat
-                            ),
-                            Number(
-                                coordinates.lng
-                            )
-                        ],
-                        {
-                            icon:
-                                createViewpointIcon(),
-                            draggable: false
-                        }
-                    )
-                    .addTo(map);
-
-                marker.on(
-                    'click',
-                    event => {
-
-                        L.DomEvent
-                            .stopPropagation(
-                                event
-                            );
-
-                        openViewpointPanorama(
-                            viewpoint
-                        );
-
-                    }
-                );
-
-                lotObject
-                    .viewpointMarkers
-                    .push(marker);
-
-                marker.savedViewpoint =
-                    viewpoint;
-
-            }
-        );
-
-        renderSavedViewpointList(
-            lotObject
-        );
-
-    };
-
-    const hideLotViewpoints = (
-    lotObject
-) => {
-
-    lotObject
-        .viewpointMarkers
-        .forEach(
-            marker => {
-
-                if (
-                    map.hasLayer(
-                        marker
-                    )
-                ) {
-
-                    map.removeLayer(
-                        marker
-                    );
-
-                }
-
-            }
-        );
-
-    lotObject.viewpointMarkers = [];
-
-};
-
-    const setLotViewpointsEditing = (
-        lotObject,
-        editing
-    ) => {
-
-        lotObject.viewpointMarkers.forEach(
-            marker => {
-
-                if (editing) {
-                    marker.dragging.enable();
-                } else {
-                    marker.dragging.disable();
-                }
-
-                marker.off('drag');
-                marker.off('dragend');
-
-                if (!editing) {
-                    return;
-                }
-
-                marker.on('drag', () => {
-
-                    const lotFeature =
-                        lotObject.polygon.toGeoJSON();
-
-                    const latlng = marker.getLatLng();
-                    const point = turf.point([
-                        latlng.lng,
-                        latlng.lat
-                    ]);
-
-                    if (
-                        !turf.booleanPointInPolygon(
-                            point,
-                            lotFeature
-                        )
-                    ) {
-
-                        const clipped =
-                            turf.nearestPointOnLine(
-                                turf.polygonToLine(
-                                    lotFeature
-                                ),
-                                point
-                            );
-
-                        marker.setLatLng([
-                            clipped.geometry.coordinates[1],
-                            clipped.geometry.coordinates[0]
-                        ]);
-
-                    }
-
-                });
-
-                marker.on('dragend', () => {
-
-                    const latlng = marker.getLatLng();
-
-                    marker.savedViewpoint.coordinates = {
-                        lat: latlng.lat,
-                        lng: latlng.lng
-                    };
-
-                    renderSavedViewpointList(
-                        lotObject
-                    );
-
-                });
-
-            }
-        );
-
-    };
-
-    const getLotViewpointCoordinates = (
-        lotObject
-    ) => lotObject.viewpointMarkers.map(
-        marker => {
-            const latlng = marker.getLatLng();
-
-            return {
-                id: marker.savedViewpoint.id,
-                lat: latlng.lat,
-                lng: latlng.lng
-            };
-        }
-    );
+    const viewpointMap = setupViewpointMap({
+        map,
+        openPanorama: openViewpointPanorama,
+        renderList: renderSavedViewpointList,
+    });
+    const {
+        createSavedViewpointMarker,
+        showLotViewpoints,
+        hideLotViewpoints,
+        setLotViewpointsEditing,
+        getLotViewpointCoordinates,
+    } = viewpointMap;
 
     // =========================
     // UPDATE VIEWPOINT LIST
     // =========================
 
-    const updateViewpointList = () => {
-
-        if (!viewpointList) {
-            return;
-        }
-
-        viewpointList
-            .querySelectorAll(
-                '.lot-viewpoint-item'
-            )
-            .forEach(
-                item => item.remove()
-            );
-
-        if (
-            viewpoints.length === 0
-        ) {
-
-            if (noViewpoints) {
-                noViewpoints.style.display =
-                    'flex';
-            }
-
-            return;
-
-        }
-
-        if (noViewpoints) {
-            noViewpoints.style.display =
-                'none';
-        }
-
-        viewpoints.forEach(
-            (viewpoint, index) => {
-
-                const item =
-                    document.createElement(
-                        'div'
-                    );
-
-                item.className =
-                    'lot-viewpoint-item';
-
-item.innerHTML = `
-    <div class="lot-saved-viewpoint">
-
-        <div class="lot-saved-viewpoint-info">
-
-            <span class="material-icons">
-                three_sixty
-            </span>
-
-            <div>
-                <div class="fw-semibold">
-                    Viewpoint ${index + 1}
-                </div>
-
-                <div class="text-muted small">
-                    ${
-                        viewpoint.image
-                            ? viewpoint.image.name
-                            : 'No image attached'
-                    }
-                </div>
-            </div>
-
-        </div>
-
-        <div class="lot-saved-viewpoint-actions">
-
-            <button
-                type="button"
-                class="btn btn-danger btn-sm remove-viewpoint"
-                data-index="${index}"
-            >
-                <span class="material-icons">
-                    close
-                </span>
-
-                Remove
-            </button>
-
-        </div>
-
-    </div>
-`;
-
-                viewpointList.appendChild(
-                    item
-                );
-
-            }
-        );
-
-    };
+    const updateViewpointList = () =>
+        renderDraftViewpoints(viewpointList, noViewpoints, viewpoints);
 
     // =========================
     // SELECT IMAGE
@@ -1041,31 +633,7 @@ if (!image) {
                 image
             );
 
-            const response =
-                await fetch(
-                    `/map/lots/${selectedLot.id}/viewpoints`,
-                    {
-                        method:
-                            'POST',
-
-                        headers: {
-                            'X-CSRF-TOKEN':
-                                document
-                                    .querySelector(
-                                        'meta[name="csrf-token"]'
-                                    )
-                                    .getAttribute(
-                                        'content'
-                                    ),
-
-                            Accept:
-                                'application/json'
-                        },
-
-                        body:
-                            formData
-                    }
-                );
+            const response = await createViewpoint(selectedLot.id, formData);
 
             const result =
                 await response.json();
@@ -1116,62 +684,9 @@ selectedLot.lot.viewpoints.push(
     result.viewpoint
 );
 
-let coordinates =
-    result.viewpoint.coordinates;
-
-if (
-    typeof coordinates ===
-    'string'
-) {
-    coordinates =
-        JSON.parse(
-            coordinates
-        );
-}
-
-const marker =
-    L.marker(
-        [
-            Number(
-                coordinates.lat
-            ),
-            Number(
-                coordinates.lng
-            )
-        ],
-        {
-            icon:
-                createViewpointIcon(),
-            draggable:
-                false
-        }
-    )
-    .addTo(map);
-
-marker.savedViewpoint =
-    result.viewpoint;
-
-marker.on(
-    'click',
-    event => {
-
-        L.DomEvent
-            .stopPropagation(
-                event
-            );
-
-        openViewpointPanorama(
-            result.viewpoint
-        );
-
-    }
+selectedLot.viewpointMarkers.push(
+    createSavedViewpointMarker(result.viewpoint)
 );
-
-selectedLot
-    .viewpointMarkers
-    .push(
-        marker
-    );
 
 renderSavedViewpointList(
     selectedLot

@@ -29,6 +29,11 @@
                     >
                         @csrf
                         @method('PUT')
+                        <input type="hidden" name="updated_at" value="{{ $activity->updated_at->toISOString() }}">
+
+                        @error('conflict')
+                            <div class="alert alert-warning" role="alert">{{ $message }}</div>
+                        @enderror
 
                         <div class="row g-4">
 
@@ -139,30 +144,16 @@
                             {{-- Scheduled Date --}}
                             <div class="col-md-6">
 
-                                <label
-                                    for="scheduled_date"
-                                    class="form-label fw-semibold"
-                                >
-                                    Scheduled Date
-                                </label>
-
-                                <input
-                                    type="date"
-                                    id="scheduled_date"
+                                <x-date-picker
                                     name="scheduled_date"
-                                    class="form-control @error('scheduled_date') is-invalid @enderror"
-                                    value="{{ old(
+                                    label="Scheduled Date"
+                                    :value="old(
                                         'scheduled_date',
                                         $activity->scheduled_date->format('Y-m-d')
-                                    ) }}"
-                                    required
-                                >
-
-                                @error('scheduled_date')
-                                    <div class="invalid-feedback">
-                                        {{ $message }}
-                                    </div>
-                                @enderror
+                                    )"
+                                    :required="true"
+                                    wrapper-class="mb-0"
+                                />
 
                             </div>
 
@@ -224,5 +215,9 @@
     </div>
 
 </div>
+
+@push('scripts')
+    @vite('resources/js/activities/forms.js')
+@endpush
 
 @endsection

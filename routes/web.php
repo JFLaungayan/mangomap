@@ -9,6 +9,7 @@ use App\Http\Controllers\MapController;
 use App\Http\Controllers\LotController;
 use App\Http\Controllers\ActivityController;
 
+
 Route::get('/', function () {
      return redirect()->route('login');
 });
@@ -20,12 +21,18 @@ Route::middleware('guest')->group(function (){
 });
 
 
-Route::middleware('auth')->group(function(){
+Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsActive::class])->group(function(){
+     Route::get('/account/session-status', function () {
+          return response()->noContent();
+     })->name('account.session-status');
+
      Route::post('/logout', [AuthController::class, 'logout'])
           ->name('logout');
 
      Route::get('/dashboard', [DashboardController::class, 'index'])
           ->name('dashboard');
+     Route::get('/dashboard/data', [DashboardController::class, 'data'])
+          ->name('dashboard.data');
 
      Route::get('/change-password', [AuthController::class, 'showChangePassword'])
           ->name('password.change');
@@ -95,5 +102,4 @@ Route::middleware('auth')->group(function(){
                ->name('map.lots.destroy');
      });
 });
-
 

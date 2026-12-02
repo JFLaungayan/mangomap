@@ -1,4 +1,6 @@
-    import L from 'leaflet';
+    import { fetchMapLots } from '../lots/api.js';
+    import { createLotPolygon, createLotMarker } from './lot-layer.js';
+    import { renderUpcomingActivities } from './upcoming-activities-view.js';
 
     export const setupLotDisplay = ({
         map,
@@ -24,6 +26,11 @@
         const viewLotName =
             document.getElementById(
                 'view-lot-name'
+            );
+
+        const viewLotTreeCount =
+            document.getElementById(
+                'view-lot-tree-count'
             );
 
         const viewLotDescription =
@@ -159,130 +166,6 @@
         };
 
         // =========================
-        // CREATE LOT POLYGON
-        // =========================
-
-        const createLotPolygon = (
-            lot
-        ) => {
-
-            let coordinates =
-                lot.coordinates;
-
-            if (
-                typeof coordinates ===
-                'string'
-            ) {
-
-                coordinates =
-                    JSON.parse(
-                        coordinates
-                    );
-
-            }
-
-            const latlngs =
-                coordinates.map(
-                    point => {
-
-                        const lat =
-                            point.lat ??
-                            point[0];
-
-                        const lng =
-                            point.lng ??
-                            point[1];
-
-                        return L.latLng(
-                            Number(lat),
-                            Number(lng)
-                        );
-
-                    }
-                );
-
-            return L.polygon(
-                latlngs,
-                {
-                    color: '#f57c00',
-                    weight: 2,
-                    opacity: 0,
-                    fillColor: '#f57c00',
-                    fillOpacity: 0
-                }
-            );
-
-        };
-
-        // =========================
-        // CREATE LOT PIN
-        // =========================
-
-        const createLotMarker = (
-            lot,
-            polygon
-        ) => {
-
-            const center =
-                polygon
-                    .getBounds()
-                    .getCenter();
-
-            return L.marker(
-                center,
-                {
-                    icon: L.divIcon({
-                        className:
-                            'lot-map-pin',
-
-                        html: `
-                            <svg
-                                viewBox="0 0 60 78"
-                                class="lot-pin-svg"
-                            >
-                                <path
-                                    d="
-                                        M30 2
-                                        C14 2 3 14 3 30
-                                        C3 49 30 76 30 76
-                                        C30 76 57 49 57 30
-                                        C57 14 46 2 30 2
-                                        Z
-                                    "
-                                    fill="#f57c00"
-                                    stroke="#ffffff"
-                                    stroke-width="3"
-                                />
-
-                                <circle
-                                    cx="30"
-                                    cy="29"
-                                    r="17"
-                                    fill="#ffffff"
-                                />
-
-                                <text
-                                    x="30"
-                                    y="34"
-                                    text-anchor="middle"
-                                    font-size="12"
-                                    font-weight="700"
-                                    fill="#222222"
-                                >
-                                    ${lot.lot_tag}
-                                </text>
-                            </svg>
-                        `,
-
-                        iconSize: [46, 60],
-                        iconAnchor: [23, 60]
-                    })
-                }
-            );
-
-        };
-
-        // =========================
         // LOAD EXISTING LOTS
         // =========================
 
@@ -290,27 +173,7 @@
 
             try {
 
-                const response =
-                    await fetch(
-                        '/map/lots',
-                        {
-                            headers: {
-                                Accept:
-                                    'application/json'
-                            }
-                        }
-                    );
-
-                if (!response.ok) {
-
-                    throw new Error(
-                        `Failed to load lots. Status: ${response.status}`
-                    );
-
-                }
-
-                const lots =
-                    await response.json();
+                const lots = await fetchMapLots();
 
                 existingLotItems
                     .clearLayers();
@@ -502,6 +365,9 @@ viewLotTag.textContent =
 viewLotName.textContent =
     lot.lot_name ?? '';
 
+viewLotTreeCount.textContent =
+    Number(lot.tree_count ?? 0).toLocaleString();
+
 viewLotDescription.textContent =
     lot.description?.trim() ||
     'No description provided.';
@@ -518,99 +384,7 @@ viewLotStatus.classList.toggle(
     'is-inactive',
     lot.status === 'Inactive'
 );
-    if (lotUpcomingActivities) {
-
-        const activities =
-            lot.activities ?? [];
-
-        if (activities.length === 0) {
-
-            lotUpcomingActivities.innerHTML = `
-                <div class="text-muted small">
-                    No upcoming activities scheduled.
-                </div>
-            `;
-
-        } else {
-
-            lotUpcomingActivities.innerHTML =
-                activities
-                    .map(
-                        activity => {
-
-const scheduledDate =
-    new Date(
-        `${activity.scheduled_date}T00:00:00`
-    );
-
-const formattedDate =
-    new Date(
-        `${activity.scheduled_date}T00:00:00`
-    ).toLocaleDateString();
-
-return `
-    <div
-        class="lot-upcoming-activity"
-        data-activity-id="${activity.id}"
-    >
-
-        <div class="lot-upcoming-activity-header">
-
-            <a
-                href="/activities/${activity.id}?from=map&lot=${lot.id}"
-                class="lot-upcoming-activity-title"
-            >
-                ${activity.title}
-            </a>
-
-            <div class="lot-upcoming-activity-buttons">
-
-                <button
-                    type="button"
-                    class="btn btn-success lot-activity-button activity-complete-button"
-                    data-activity-id="${activity.id}"
-                >
-                    <span class="material-icons">
-                        check
-                    </span>
-
-                    Complete
-                </button>
-
-                <button
-                    type="button"
-                    class="btn btn-danger lot-activity-button activity-cancel-button"
-                    data-activity-id="${activity.id}"
-                >
-                    <span class="material-icons">
-                        close
-                    </span>
-
-                    Cancel
-                </button>
-
-            </div>
-
-        </div>
-
-        <div class="lot-upcoming-activity-date">
-            ${formattedDate}
-        </div>
-
-        <div class="lot-upcoming-activity-type">
-            ${activity.activity_type}
-        </div>
-
-    </div>
-`;
-
-                        }
-                    )
-                    .join('');
-
-        }
-
-    }
+    renderUpcomingActivities(lotUpcomingActivities, lot);
 
 setLotPanelTab(
     'details'
@@ -633,6 +407,7 @@ return {
         viewLotDetailsPanel,
         viewLotTag,
         viewLotName,
+        viewLotTreeCount,
         viewLotDescription,
         viewLotStatus
     }

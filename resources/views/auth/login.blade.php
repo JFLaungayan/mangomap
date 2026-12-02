@@ -34,7 +34,7 @@
 
             <div class="alert-container">
 
-    @if(session('error'))
+            @if(session('error'))
 
         <div class="login-alert">
 
@@ -55,6 +55,12 @@
 
         </div>
 
+    @endif
+
+    @if(request()->boolean('inactive'))
+        <div class="login-alert">
+            Your account was deactivated. Please contact an administrator.
+        </div>
     @endif
 
 </div>

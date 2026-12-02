@@ -1,4 +1,8 @@
-import { initSearch } from './search.js';
+import { initSearch } from '../components/search.js';
+import { setupActivityActions } from './actions.js';
+import { setupDatePickers } from '../components/date-picker.js';
+
+setupDatePickers();
 
 const activitiesPage =
     document.getElementById(
@@ -149,6 +153,10 @@ button.classList.toggle(
         return search.load({ status, page });
     };
 
+    window.setInterval(() => {
+        if (document.visibilityState === 'visible') search.refresh();
+    }, 30_000);
+
     statusButtons.forEach(
         button => {
 
@@ -179,99 +187,11 @@ button.classList.toggle(
     );
 
 
-    activitiesPage.addEventListener(
-        'click',
-        async event => {
-
-            const completeButton =
-                event.target.closest(
-                    '.activity-complete-button'
-                );
-
-
-            if (!completeButton) {
-                return;
-            }
-
-
-            const activityId =
-                completeButton.dataset.activityId;
-
-
-            const activityTitle =
-                completeButton.dataset.activityTitle;
-
-
-            const result =
-                await Swal.fire({
-                    icon: 'question',
-                    title: 'Complete Activity?',
-                    text:
-                        `Mark "${activityTitle}" as completed?`,
-                    showCancelButton: true,
-                    confirmButtonText:
-                        'Complete',
-                    cancelButtonText:
-                        'Cancel',
-                    confirmButtonColor:
-                        '#198754',
-                    cancelButtonColor:
-                        '#6c757d',
-                    reverseButtons: true
-                });
-
-
-            if (!result.isConfirmed) {
-                return;
-            }
-
-
-            const response =
-                await fetch(
-                    `/activities/${activityId}/complete`,
-                    {
-                        method: 'PATCH',
-
-                        headers: {
-                            'X-CSRF-TOKEN':
-                                document
-                                    .querySelector(
-                                        'meta[name="csrf-token"]'
-                                    )
-                                    .getAttribute(
-                                        'content'
-                                    ),
-
-                            'Accept':
-                                'application/json',
-
-                            'X-Requested-With':
-                                'XMLHttpRequest'
-                        }
-                    }
-                );
-
-
-            if (!response.ok) {
-
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Failed',
-                    text:
-                        'The activity could not be completed.'
-                });
-
-                return;
-            }
-
-
-            await loadActivities(
-                activeStatus,
-                1
-            );
-
-        }
-    );
+    setupActivityActions({
+        container: activitiesPage,
+        getStatus: () => activeStatus,
+        reload: loadActivities,
+    });
 
 
     quickDateButtons.forEach(

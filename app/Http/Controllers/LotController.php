@@ -18,6 +18,7 @@ public function index(Request $request)
             'id',
             'lot_tag',
             'lot_name',
+            'tree_count',
             'description',
             'status',
             'created_at'
@@ -134,6 +135,7 @@ public function store(Request $request)
     $validated = $request->validate([
         'lot_tag' => ['required', 'string', 'max:30', Rule::unique('lots', 'lot_tag')],
         'lot_name' => ['required', 'string', 'max:255', Rule::unique('lots', 'lot_name')],
+        'tree_count' => ['required', 'integer', 'min:0'],
         'description' => 'nullable|string|max:500',
         'status' => 'required|in:Active,Inactive',
 
@@ -150,6 +152,7 @@ public function store(Request $request)
     $lot = Lot::create([
         'lot_tag' => $validated['lot_tag'],
         'lot_name' => $validated['lot_name'],
+        'tree_count' => $validated['tree_count'],
         'description' => $validated['description'] ?? null,
         'status' => $validated['status'],
         'coordinates' => $validated['coordinates'],
@@ -181,6 +184,7 @@ public function store(Request $request)
 public function update(Request $request, Lot $lot)
 {
     $validated = $request->validate([
+        'updated_at' => ['required', 'date'],
 'lot_tag' => [
     'required',
     'string',
@@ -196,6 +200,7 @@ public function update(Request $request, Lot $lot)
     Rule::unique('lots', 'lot_name')
         ->ignore($lot->id),
 ],
+        'tree_count' => ['required', 'integer', 'min:0'],
         'description' => 'nullable|string|max:500',
         'status' => 'required|in:Active,Inactive',
 
@@ -209,17 +214,34 @@ public function update(Request $request, Lot $lot)
         'viewpoints.*.lng' => 'required|numeric',
     ]);
 
-    $lot->update(collect($validated)->except('viewpoints')->all());
+    $conflict = DB::transaction(function () use ($lot, &$validated) {
+        $current = Lot::query()->lockForUpdate()->findOrFail($lot->id);
 
-    foreach ($validated['viewpoints'] ?? [] as $viewpoint) {
-        $lot->viewpoints()
-            ->whereKey($viewpoint['id'])
-            ->update([
-                'coordinates' => [
-                    'lat' => $viewpoint['lat'],
-                    'lng' => $viewpoint['lng'],
-                ],
-            ]);
+        if ($current->updated_at->toISOString() !== \Illuminate\Support\Carbon::parse($validated['updated_at'])->toISOString()) {
+            return true;
+        }
+
+        $current->update(collect($validated)->except(['viewpoints', 'updated_at'])->all());
+
+        foreach ($validated['viewpoints'] ?? [] as $viewpoint) {
+            $current->viewpoints()
+                ->whereKey($viewpoint['id'])
+                ->update([
+                    'coordinates' => [
+                        'lat' => $viewpoint['lat'],
+                        'lng' => $viewpoint['lng'],
+                    ],
+                ]);
+        }
+
+        return false;
+    });
+
+    if ($conflict) {
+        return response()->json([
+            'message' => 'This lot was changed by someone else. Reload the lot before saving.',
+            'conflict' => true,
+        ], 409);
     }
 
     return response()->json([
@@ -240,8 +262,10 @@ public function mapLots()
                     'lot_id',
                     'activity_type',
                     'title',
+                    'description',
+                    'status',
                     'scheduled_date',
-                    'status'
+                    'updated_at'
                 )
                 ->where(
                     'status',
@@ -264,7 +288,8 @@ public function mapLots()
             'lot_name',
             'description',
             'status',
-            'coordinates'
+            'coordinates',
+            'updated_at'
         )
         ->get();
 

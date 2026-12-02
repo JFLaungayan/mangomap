@@ -16,7 +16,7 @@
     <script defer src="https://cdn.jsdelivr.net/npm/pannellum@2.5.7/build/pannellum.js"></script>
     <title>@yield('title', 'MangoMap')</title>
 </head>
-<body class="@yield('bodyClass')">
+<body class="@yield('bodyClass')" data-session-status-url="{{ route('account.session-status') }}">
     
     <div
         id="page-loader"
@@ -24,17 +24,23 @@
     >
         <div class="page-loader-content">
 
+            <strong class="page-loader-brand">MangoMap</strong>
+
             <div class="page-loader-spinner"></div>
 
-            <div class="page-loader-text">
+            <div class="page-loader-text" id="page-loader-status">
                 Loading...
             </div>
 
-            <button type="button" class="btn btn-outline-secondary" id="page-loader-dismiss">
-                Continue to page
-            </button>
+            <div class="page-loader-error" id="page-loader-error" aria-live="assertive">
+                <strong>Something went wrong.</strong>
+                <span>MangoMap could not finish loading.</span>
+            </div>
 
-            <small>Content may continue loading in the background.</small>
+            <div class="page-loader-actions">
+                <button type="button" class="btn btn-success" id="page-loader-retry">Try Again</button>
+                <button type="button" class="btn btn-outline-secondary" id="page-loader-dismiss">Continue to Website</button>
+            </div>
 
         </div>
     </div>

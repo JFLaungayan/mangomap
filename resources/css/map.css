@@ -579,49 +579,6 @@ html.dark-mode .lot-details-body .form-select option {
     min-height: 0;
 }
 
-.create-lot-actions {
-    display: flex !important;
-    flex-direction: column;
-    align-items: stretch !important;
-
-    width: 100%;
-    margin: 1.25rem 0 0 !important;
-    padding: 0 1.5rem;
-}
-
-.create-lot-action-button {
-    position: relative;
-
-    width: 100%;
-    margin: 0 0 0.75rem !important;
-}
-
-.create-lot-action-button:last-child {
-    margin-bottom: 0 !important;
-}
-
-.create-lot-help {
-    position: absolute;
-    top: 50%;
-    right: 14px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    width: 22px;
-    height: 22px;
-
-    border: 1px solid currentColor;
-    border-radius: 50%;
-
-    font-size: 13px;
-    font-weight: 600;
-
-    transform: translateY(-50%);
-    opacity: 0.8;
-}
-
 .remove-coordinate-row {
     display: flex;
     align-items: center;

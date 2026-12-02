@@ -11,6 +11,7 @@ class Lot extends Model
     protected $fillable = [
         'lot_tag',
         'lot_name',
+        'tree_count',
         'description',
         'status',
         'coordinates',

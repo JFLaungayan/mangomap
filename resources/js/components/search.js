@@ -1,4 +1,4 @@
-    import { showLoader, hideLoader } from './page-loader.js';
+    import { showLoader, hideLoader } from '../page-loader.js';
 
     /** Shared AJAX table search. Fields map query parameter names to input elements.
      * getParams/onClear/onResults keep module-specific state in the caller.
@@ -14,6 +14,7 @@
 
         let timer;
         let currentRequest;
+        let currentPage = 1;
 
         const setLoading = loading => {
             if (loading) {
@@ -25,7 +26,7 @@
             if (hideRowsWhileLoading) tableBody.classList.toggle('d-none', loading);
         };
 
-        const load = async (overrides = {}) => {
+        const load = async (overrides = {}, quiet = false) => {
             clearTimeout(timer);
             currentRequest?.abort();
             const request = new AbortController();
@@ -35,16 +36,17 @@
                 search: searchInput?.value.trim(),
                 ...Object.fromEntries(Object.entries(fields).map(([name, input]) => [name, input?.value])),
                 ...getParams(),
-                page: 1,
+                page: currentPage,
                 ...overrides,
             };
+            currentPage = Number(values.page) || 1;
             for (const [name, value] of Object.entries(values)) {
                 target.searchParams.delete(name);
                 if (value !== undefined && value !== null && value !== '') {
                     target.searchParams.set(name, value);
                 }
             }
-            setLoading(true);
+            if (!quiet) setLoading(true);
             try {
                 const response = await fetch(target.toString(), {
                     headers: {
@@ -63,7 +65,7 @@
                 if (error.name !== 'AbortError') console.error('Search failed:', error);
             } finally {
                 if (currentRequest === request) {
-                    setLoading(false);
+                    if (!quiet) setLoading(false);
                     currentRequest = null;
                 }
             }
@@ -92,5 +94,10 @@
             load({ page: button.dataset.page });
         });
 
-        return { load };
+        return {
+            load,
+            refresh: () => currentRequest || timer
+                ? Promise.resolve()
+                : load({ page: currentPage }, true),
+        };
     }

@@ -1,5 +1,6 @@
 import L from 'leaflet';
 import * as turf from '@turf/turf';
+import { attachVertexSnapping, createSnapIndicator } from './lot-snapping.js';
 
 const SNAP_DISTANCE = 2;
 const OVERLAP_TOLERANCE = 0.1;
@@ -9,58 +10,7 @@ export const createLotGeometry = (
     existingLots
 ) => {
 
-    let snapMarker = null;
-
-    // =========================
-    // REMOVE SNAP MARKER
-    // =========================
-
-    const removeSnapMarker = () => {
-
-        if (!snapMarker) {
-            return;
-        }
-
-        map.removeLayer(
-            snapMarker
-        );
-
-        snapMarker = null;
-
-    };
-
-    // =========================
-    // SHOW SNAP MARKER
-    // =========================
-
-    const showSnapMarker = (
-        snapPoint
-    ) => {
-
-        if (!snapMarker) {
-
-            snapMarker =
-                L.circleMarker(
-                    snapPoint,
-                    {
-                        radius: 6,
-                        color: '#ffffff',
-                        weight: 2,
-                        fillColor: '#0E5C17',
-                        fillOpacity: 1,
-                        interactive: false
-                    }
-                ).addTo(map);
-
-            return;
-
-        }
-
-        snapMarker.setLatLng(
-            snapPoint
-        );
-
-    };
+    const snapIndicator = createSnapIndicator(map);
 
     // =========================
     // FIND SNAP POINT
@@ -283,131 +233,20 @@ const findSnapPoint = (
     // ENABLE VERTEX SNAPPING
     // =========================
 
-const enableVertexSnapping = (
+const enableVertexSnapping = (polygon, ignoreLotId = null) => attachVertexSnapping({
     polygon,
-    ignoreLotId = null
-) => {
-
-        if (
-            !polygon.editing ||
-            !polygon.editing
-                ._verticesHandlers
-        ) {
-            return;
-        }
-
-        const attachSnapping = () => {
-
-            polygon.editing
-                ._verticesHandlers
-                .forEach(
-                    handler => {
-
-                        handler._markers
-                            .forEach(
-                                marker => {
-
-                                    if (
-                                        marker
-                                            ._snapEnabled
-                                    ) {
-                                        return;
-                                    }
-
-                                    marker
-                                        ._snapEnabled =
-                                        true;
-
-                                    marker.on(
-                                        'drag',
-                                        () => {
-
-                                            const currentLatLng =
-                                                marker
-                                                    .getLatLng();
-
-                                            const snapPoint =
-                                                findSnapPoint(
-                                                    currentLatLng,
-                                                    ignoreLotId
-                                                );
-
-                                            if (
-                                                !snapPoint
-                                            ) {
-
-                                                removeSnapMarker();
-
-                                                return;
-
-                                            }
-
-                                            marker.setLatLng(
-                                                snapPoint
-                                            );
-
-                                            if (
-                                                marker
-                                                    ._origLatLng
-                                            ) {
-
-                                                marker
-                                                    ._origLatLng
-                                                    .lat =
-                                                    snapPoint.lat;
-
-                                                marker
-                                                    ._origLatLng
-                                                    .lng =
-                                                    snapPoint.lng;
-
-                                            }
-
-                                            showSnapMarker(
-                                                snapPoint
-                                            );
-
-                                            polygon.redraw();
-
-                                        }
-                                    );
-
-                                    marker.on(
-                                        'dragend',
-                                        () => {
-
-                                            removeSnapMarker();
-
-                                        }
-                                    );
-
-                                }
-                            );
-
-                    }
-                );
-
-        };
-
-        attachSnapping();
-
-        polygon.on(
-            'edit',
-            () => {
-
-                attachSnapping();
-
-            }
-        );
-
-    };
+    findSnapPoint,
+    showSnapPoint: snapIndicator.show,
+    clearSnapPoint: snapIndicator.clear,
+    ignoreLotId,
+});
 
     return {
         findSnapPoint,
         overlapsExistingLot,
         enableVertexSnapping,
-        removeSnapMarker,
-        showSnapMarker
+        removeSnapMarker: snapIndicator.clear,
+        showSnapMarker: snapIndicator.show
     };
 
 };

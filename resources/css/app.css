@@ -3,6 +3,8 @@
 @import './lots.css';
 @import './users.css';
 @import './activities.css';
+@import './dashboard.css';
+@import "flatpickr/dist/flatpickr.min.css";
 
 .form-control:focus,
 .form-select:focus {
@@ -26,6 +28,10 @@ body {
 
 body.swal2-height-auto {
     height: 100vh !important;
+}
+
+.swal2-container {
+    z-index: 3000 !important;
 }
 
 main {
@@ -435,6 +441,10 @@ body.map-page main {
     display: flex;
 }
 
+.page-loader.is-error {
+    display: flex;
+}
+
 .app-loader {
     display: flex;
     flex-direction: column;
@@ -450,6 +460,38 @@ body.map-page main {
     align-items: center;
 
     gap: 12px;
+}
+
+.page-loader-brand {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.page-loader-error,
+.page-loader-actions {
+    display: none;
+}
+
+.page-loader.is-error .page-loader-spinner,
+.page-loader.is-error .page-loader-text {
+    display: none;
+}
+
+.page-loader.is-error .page-loader-error,
+.page-loader.is-error .page-loader-actions {
+    display: flex;
+}
+
+.page-loader-error {
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.page-loader-actions {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
 }
 
 .page-loader-spinner {
@@ -502,4 +544,241 @@ body.map-page main {
     .table-responsive {
         overflow: visible;
     }
+}
+
+/* ========================================
+   MANGOMAP DATE PICKER
+======================================== */
+
+.flatpickr-calendar {
+    width: 320px !important;
+    padding: 12px;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 14px;
+    background: var(--bs-body-bg);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.14);
+    font-family: inherit;
+    overflow: hidden;
+}
+
+.flatpickr-calendar.arrowTop::before,
+.flatpickr-calendar.arrowTop::after,
+.flatpickr-calendar.arrowBottom::before,
+.flatpickr-calendar.arrowBottom::after {
+    display: none;
+}
+
+/* Header */
+
+.flatpickr-months {
+    align-items: center;
+    padding: 4px 0 12px;
+}
+
+.flatpickr-month {
+    height: 38px;
+}
+
+.flatpickr-current-month {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    padding-top: 0;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.flatpickr-current-month .flatpickr-monthDropdown-months,
+.flatpickr-current-month input.cur-year {
+    font-weight: 600;
+    color: var(--bs-body-color);
+}
+
+.flatpickr-current-month .flatpickr-monthDropdown-months {
+    background: transparent;
+}
+
+.flatpickr-current-month .flatpickr-monthDropdown-months:hover {
+    background: var(--bs-tertiary-bg);
+}
+
+.flatpickr-prev-month,
+.flatpickr-next-month {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    fill: var(--bs-secondary-color);
+}
+
+.flatpickr-prev-month:hover,
+.flatpickr-next-month:hover {
+    background: var(--bs-tertiary-bg);
+}
+
+.flatpickr-prev-month:hover svg,
+.flatpickr-next-month:hover svg {
+    fill: #176b2c;
+}
+
+/* Weekdays */
+
+.flatpickr-weekdays {
+    height: 36px;
+}
+
+span.flatpickr-weekday {
+    color: var(--bs-secondary-color);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Calendar body */
+
+.flatpickr-days {
+    width: 100% !important;
+}
+
+.dayContainer {
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    justify-content: space-between;
+}
+
+.flatpickr-day {
+    max-width: 38px;
+    height: 38px;
+    line-height: 38px;
+    margin: 1px;
+    border-radius: 10px;
+    color: var(--bs-body-color);
+    font-size: 13px;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+/* Hover */
+
+.flatpickr-day:hover {
+    background: #e8f3e9;
+    border-color: #e8f3e9;
+    color: #176b2c;
+}
+
+/* Today */
+
+.flatpickr-day.today {
+    border: 1px solid #176b2c;
+    color: #176b2c;
+    font-weight: 600;
+}
+
+/* Selected */
+
+.flatpickr-day.selected,
+.flatpickr-day.selected:hover,
+.flatpickr-day.startRange,
+.flatpickr-day.endRange {
+    background: #176b2c;
+    border-color: #176b2c;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+/* Disabled dates */
+
+.flatpickr-day.flatpickr-disabled,
+.flatpickr-day.flatpickr-disabled:hover {
+    color: var(--bs-tertiary-color);
+    opacity: 0.4;
+}
+
+/* Input */
+
+.flatpickr-input[readonly] {
+    cursor: pointer;
+}
+
+.flatpickr-input:focus,
+.flatpickr-input:focus-visible {
+    border-color: #176b2c;
+    box-shadow: 0 0 0 0.2rem rgba(23, 107, 44, 0.15);
+    outline: none;
+}
+
+/* Dark mode */
+
+[data-bs-theme="dark"] .flatpickr-calendar {
+    background: var(--bs-body-bg);
+    border-color: var(--bs-border-color);
+}
+
+[data-bs-theme="dark"] .flatpickr-day:hover {
+    background: #24472d;
+    border-color: #24472d;
+    color: #ffffff;
+}
+
+[data-bs-theme="dark"] .flatpickr-day.prevMonthDay,
+[data-bs-theme="dark"] .flatpickr-day.nextMonthDay {
+    color: var(--bs-secondary-color);
+}
+
+/* Date Picker Footer */
+
+.date-picker-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-top: 12px;
+    margin-top: 10px;
+    border-top: 1px solid var(--bs-border-color);
+}
+
+.date-picker-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.date-picker-footer button {
+    border: 0;
+    border-radius: 7px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.date-picker-clear {
+    color: var(--bs-secondary-color);
+    background: transparent;
+}
+
+.date-picker-clear:hover {
+    background: var(--bs-tertiary-bg);
+    color: var(--bs-danger);
+}
+
+.date-picker-today {
+    background: var(--bs-tertiary-bg);
+    color: var(--bs-body-color);
+}
+
+.date-picker-today:hover {
+    background: var(--bs-secondary-bg);
+}
+
+.date-picker-done {
+    background: #176b2c;
+    color: #fff;
+}
+
+.date-picker-done:hover {
+    background: #125522;
 }
