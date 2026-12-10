@@ -45,12 +45,12 @@ return new class extends Migration
 
             $table->index([
                 'lot_id',
-                'scheduled_at',
+                'scheduled_date',
             ]);
 
             $table->index([
                 'status',
-                'scheduled_at',
+                'scheduled_date',
             ]);
         });
     }

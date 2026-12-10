@@ -12,6 +12,7 @@ return new class extends Migration
             $table->id();
             $table->string('lot_tag', 30);
             $table->string('lot_name');
+            $table->unsignedInteger('tree_count')->default(0);
             $table->string('description', 500)->nullable();
             $table->json('coordinates');
             $table->string('status', 30);
