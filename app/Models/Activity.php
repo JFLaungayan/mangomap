@@ -13,9 +13,12 @@ class Activity extends Model
         'title',
         'description',
         'scheduled_date',
+        'start_time',
+        'end_time',
         'status',
         'remarks',
         'created_by',
+        'assigned_to',
     ];
 
     protected function casts(): array
@@ -35,6 +38,14 @@ class Activity extends Model
         return $this->belongsTo(
             User::class,
             'created_by'
+        );
+    }
+
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(
+            User::class,
+            'assigned_to'
         );
     }
 }

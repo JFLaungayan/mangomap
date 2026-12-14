@@ -74,7 +74,7 @@
             <div class="lot-tab-actions">
                 <button type="button" id="schedule-lot-activity" class="btn btn-success">
                     <span class="material-icons">event_available</span>
-                    Schedule Activity
+                    New activity
                 </button>
 
                 <a href="{{ route('activities.index') }}" class="btn btn-info text-white">
@@ -84,6 +84,80 @@
             </div>
 
             <div class="lot-tab-section-title">Upcoming Activities</div>
+
+            <section id="quick-activity-card" class="quick-activity-card" @if (!$errors->any()) hidden @endif>
+                <div class="quick-activity-heading">
+                    <span class="quick-activity-icon material-icons">event_available</span>
+                    <div>
+                        <h3>Schedule an activity</h3>
+                        <p>Set the task, time and person responsible.</p>
+                    </div>
+                    <button type="button" id="close-quick-activity" class="quick-activity-close" aria-label="Close form">
+                        <span class="material-icons">close</span>
+                    </button>
+                </div>
+
+                @if ($errors->any())
+                    <div class="quick-activity-errors" role="alert">Please check the highlighted fields and try again.</div>
+                @endif
+
+                <form method="POST" action="{{ route('activities.store') }}" id="quick-activity-form">
+                    @csrf
+                    <input type="hidden" name="from" value="map">
+                    <input type="hidden" name="return_lot" value="{{ request('lot') }}" id="quick-activity-lot">
+                    <input type="hidden" name="lot_id" id="quick-activity-lot-id" value="{{ old('lot_id', request('lot')) }}">
+
+                    <label for="quick-activity-type">Activity</label>
+                    <select id="quick-activity-type" name="activity_type" class="form-select @error('activity_type') is-invalid @enderror" required>
+                        <option value="">Choose a task</option>
+                        @foreach (['Fertilization', 'Irrigation', 'Pruning', 'Pest Control', 'Disease Treatment', 'Weeding', 'Harvesting', 'Inspection', 'Maintenance', 'Other'] as $type)
+                            <option value="{{ $type }}" @selected(old('activity_type') === $type)>{{ $type }}</option>
+                        @endforeach
+                    </select>
+                    @error('activity_type')<div class="invalid-feedback">{{ $message }}</div>@enderror
+
+                    <input type="hidden" name="title" id="quick-activity-title" value="{{ old('title') }}">
+                    <div class="quick-activity-title-preview" id="quick-activity-title-preview">Choose a task to set the activity title</div>
+
+                    <div class="quick-activity-grid">
+                        <div>
+                            <label for="quick-activity-date">Date</label>
+                            <input type="date" id="quick-activity-date" name="scheduled_date" min="{{ today()->toDateString() }}" value="{{ old('scheduled_date', today()->toDateString()) }}" class="form-control @error('scheduled_date') is-invalid @enderror" required>
+                            @error('scheduled_date')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div>
+                            <label for="quick-activity-staff">Assign to</label>
+                            <select id="quick-activity-staff" name="assigned_to" class="form-select @error('assigned_to') is-invalid @enderror" required>
+                                <option value="">Choose staff</option>
+                                @foreach ($staff as $member)
+                                    <option value="{{ $member->id }}" @selected(old('assigned_to') == $member->id)>{{ $member->username }}</option>
+                                @endforeach
+                            </select>
+                            @error('assigned_to')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div>
+                            <label for="quick-activity-start">Starts</label>
+                            <input type="time" id="quick-activity-start" name="start_time" value="{{ old('start_time') }}" class="form-control @error('start_time') is-invalid @enderror" required>
+                            @error('start_time')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div>
+                            <label for="quick-activity-end">Ends</label>
+                            <input type="time" id="quick-activity-end" name="end_time" value="{{ old('end_time') }}" class="form-control @error('end_time') is-invalid @enderror" required>
+                            @error('end_time')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                    </div>
+
+                    <details class="quick-activity-notes">
+                        <summary>Add notes <span>Optional</span></summary>
+                        <textarea name="description" rows="2" class="form-control" placeholder="Anything the assigned person should know?">{{ old('description') }}</textarea>
+                    </details>
+
+                    <div class="quick-activity-footer">
+                        <button type="button" id="cancel-quick-activity" class="btn btn-light">Cancel</button>
+                        <button type="submit" class="btn btn-success"><span class="material-icons">check</span> Save activity</button>
+                    </div>
+                </form>
+            </section>
 
             <div id="lot-upcoming-activities" class="lot-upcoming-activities"></div>
         </div>

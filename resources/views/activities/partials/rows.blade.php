@@ -16,6 +16,15 @@
 
         <td>
             {{ $activity->scheduled_date->format('M d, Y') }}
+            @if ($activity->start_time && $activity->end_time)
+                <div class="small text-muted">
+                    {{ substr($activity->start_time, 0, 5) }}–{{ substr($activity->end_time, 0, 5) }}
+                </div>
+            @endif
+        </td>
+
+        <td>
+            {{ $activity->assignee?->username ?? 'Unassigned' }}
         </td>
 
         <td>
@@ -165,7 +174,7 @@
 @empty
 
     <x-table-empty
-        :colspan="7"
+    :colspan="8"
         message="No activities found."
     />
 

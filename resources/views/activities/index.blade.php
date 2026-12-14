@@ -199,6 +199,19 @@
                             Schedule Activity
                         </a>
 
+                        <a
+                            href="{{ route('activities.calendar') }}"
+                            class="btn btn-outline-success px-3"
+                        >
+                            <span
+                                class="material-icons align-middle me-1"
+                                style="font-size: 18px;"
+                            >
+                                calendar_month
+                            </span>
+                            Calendar
+                        </a>
+
             {{-- Right: Status Tabs --}}
             <div
                 class="d-flex gap-2 ms-auto"
@@ -297,6 +310,10 @@
                         </th>
 
                         <th>
+                            Assigned To
+                        </th>
+
+                        <th>
                             Status
                         </th>
 
@@ -319,7 +336,7 @@
 >
     <tr>
         <td
-            colspan="7"
+            colspan="8"
             class="text-center py-4"
         >
             <x-loading
