@@ -12,54 +12,56 @@ use Illuminate\Validation\Rule;
 
 class ActivityController extends Controller
 {
+private const ACTIVITY_TYPE_GROUPS = [
+    'Orchard Preparation' => [
+        'Orchard sanitation',
+        'Soil and leaf sampling',
+        'Canopy pruning',
+        'Post-harvest pruning',
+        'Fertilizer application',
+        'Irrigation management',
+    ],
+    'Flowering and Fruit Development' => [
+        'Flush monitoring',
+        'Flower induction',
+        'Flowering monitoring',
+        'Pest and disease scouting',
+        'Integrated pest management',
+        'Fruit set monitoring',
+        'Fruit bagging',
+    ],
+    'Harvest and Post-harvest' => [
+        'Harvesting',
+        'Fruit collection and handling',
+        'Latex removal and washing',
+        'Sorting and grading',
+        'Post-harvest treatment',
+        'Packaging and storage',
+    ],
+    'General Activities' => [
+        'Fertilization',
+        'Irrigation',
+        'Pruning',
+        'Pest Control',
+        'Disease Treatment',
+        'Weeding',
+        'Inspection',
+        'Maintenance',
+        'Other',
+    ],
+];
+
 public function calendar(Request $request)
 {
-    $validated = $request->validate([
-        'month' => ['nullable', 'date_format:Y-m'],
-        'status' => ['nullable', Rule::in(['All', 'Scheduled', 'Completed', 'Cancelled'])],
-    ]);
-
-    $monthStart = Carbon::parse(($validated['month'] ?? today()->format('Y-m')).'-01')
-        ->startOfMonth();
-    $monthEnd = $monthStart->copy()->endOfMonth();
-    $calendarStart = $monthStart->copy()->startOfWeek(Carbon::MONDAY);
-    $calendarEnd = $monthEnd->copy()->endOfWeek(Carbon::SUNDAY);
-    $status = $validated['status'] ?? 'Scheduled';
-
-    $activitiesByDate = Activity::with(['lot', 'assignee'])
-        ->whereBetween('scheduled_date', [
-            $calendarStart->toDateString(),
-            $calendarEnd->toDateString(),
-        ])
-        ->when(
-            $status !== 'All',
-            fn ($query) => $query->where('status', $status)
-        )
-        ->orderBy('scheduled_date')
-        ->orderBy('start_time')
-        ->get()
-        ->groupBy(fn (Activity $activity) => $activity->scheduled_date->format('Y-m-d'));
-
-    $days = collect();
-    for ($day = $calendarStart->copy(); $day->lte($calendarEnd); $day->addDay()) {
-        $days->push($day->copy());
-    }
-
-    $weekdays = collect(range(0, 6))
-        ->map(fn (int $offset) => $calendarStart->copy()->addDays($offset)->format('D'));
-
-    return view('activities.calendar', compact(
-        'activitiesByDate',
-        'days',
-        'status',
-        'monthStart',
-        'monthEnd',
-        'weekdays',
-    ));
+    return redirect()->route('activities.index', $request->query());
 }
 
 public function index(Request $request)
 {
+    $request->validate([
+        'month' => ['nullable', 'date_format:Y-m'],
+    ]);
+
     $status =
         $request->query(
             'status',
@@ -74,6 +76,7 @@ public function index(Request $request)
         'Scheduled',
         'Completed',
         'Cancelled',
+        'All',
     ];
 
     if (
@@ -111,15 +114,15 @@ public function index(Request $request)
         );
 
 
-    $activities =
+    $activityQuery =
         Activity::with([
             'lot',
             'creator',
             'assignee',
         ])
-            ->where(
-                'status',
-                $status
+            ->when(
+                $status !== 'All',
+                fn ($query) => $query->where('status', $status)
             )
 
             // Search
@@ -247,12 +250,31 @@ public function index(Request $request)
 
     }
 )
-            ->orderBy(
-                'scheduled_date'
-            )
-            ->orderBy('start_time')
-            ->paginate(10)
-            ->withQueryString();
+            ;
+
+    $activities = (clone $activityQuery)
+        ->orderBy('scheduled_date')
+        ->orderBy('start_time')
+        ->paginate(10)
+        ->withQueryString();
+
+    $monthStart = Carbon::parse(($request->query('month', today()->format('Y-m')).'-01'))
+        ->startOfMonth();
+    $monthEnd = $monthStart->copy()->endOfMonth();
+    $calendarStart = $monthStart->copy()->startOfWeek(Carbon::MONDAY);
+    $calendarEnd = $monthEnd->copy()->endOfWeek(Carbon::SUNDAY);
+    $days = collect();
+    for ($day = $calendarStart->copy(); $day->lte($calendarEnd); $day->addDay()) {
+        $days->push($day->copy());
+    }
+    $weekdays = collect(range(0, 6))
+        ->map(fn (int $offset) => $calendarStart->copy()->addDays($offset)->format('D'));
+    $activitiesByDate = (clone $activityQuery)
+        ->whereBetween('scheduled_date', [$calendarStart->toDateString(), $calendarEnd->toDateString()])
+        ->orderBy('scheduled_date')
+        ->orderBy('start_time')
+        ->get()
+        ->groupBy(fn (Activity $activity) => $activity->scheduled_date->format('Y-m-d'));
 
 
     // AJAX request:
@@ -276,6 +298,10 @@ public function index(Request $request)
             )->render(),
 
             'status' => $status,
+            'calendar' => view('activities.partials.calendar-grid', compact(
+                'activitiesByDate', 'days', 'status', 'monthStart', 'monthEnd', 'weekdays',
+                'search', 'lotId', 'activityType', 'date'
+            ))->render(),
         ]);
 
     }
@@ -316,6 +342,15 @@ public function index(Request $request)
             'search',
             'lots',
             'activityTypes',
+            'lotId',
+            'activityType',
+            'date',
+            'dateFilter',
+            'activitiesByDate',
+            'days',
+            'monthStart',
+            'monthEnd',
+            'weekdays',
         )
     );
 }
@@ -338,10 +373,11 @@ public function edit(Activity $activity)
 {
     $activity->load('lot');
     $staff = $this->activeStaff();
+    $activityTypeGroups = self::ACTIVITY_TYPE_GROUPS;
 
     return view(
         'activities.edit',
-        compact('activity', 'staff')
+        compact('activity', 'staff', 'activityTypeGroups')
     );
 }
 
@@ -366,6 +402,7 @@ public function create(Request $request)
             ->get();
 
     $staff = $this->activeStaff();
+    $activityTypeGroups = self::ACTIVITY_TYPE_GROUPS;
 
     return view(
         'activities.create',
@@ -373,6 +410,7 @@ public function create(Request $request)
             'selectedLot',
             'lots',
             'staff',
+            'activityTypeGroups',
         )
     );
 }
