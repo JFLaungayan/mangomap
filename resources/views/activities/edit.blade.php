@@ -72,7 +72,7 @@
                                     for="activity_type"
                                     class="form-label fw-semibold"
                                 >
-                                    Category
+                                    Mango Production Activity
                                 </label>
 
                                 <select
@@ -81,31 +81,14 @@
                                     class="form-select @error('activity_type') is-invalid @enderror"
                                     required
                                 >
-                                    @foreach ([
-                                        'Fertilization',
-                                        'Irrigation',
-                                        'Pruning',
-                                        'Pest Control',
-                                        'Disease Treatment',
-                                        'Weeding',
-                                        'Harvesting',
-                                        'Inspection',
-                                        'Maintenance',
-                                        'Other',
-                                    ] as $type)
-
-                                        <option
-                                            value="{{ $type }}"
-                                            @selected(
-                                                old(
-                                                    'activity_type',
-                                                    $activity->activity_type
-                                                ) === $type
-                                            )
-                                        >
-                                            {{ $type }}
-                                        </option>
-
+                                    @foreach ($activityTypeGroups as $group => $types)
+                                        <optgroup label="{{ $group }}">
+                                            @foreach ($types as $type)
+                                                <option value="{{ $type }}" @selected(old('activity_type', $activity->activity_type) === $type)>
+                                                    {{ $type }}
+                                                </option>
+                                            @endforeach
+                                        </optgroup>
                                     @endforeach
                                 </select>
 
