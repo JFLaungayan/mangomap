@@ -140,6 +140,33 @@
 
                             </div>
 
+                            <div class="col-md-6">
+                                <label for="assigned_to" class="form-label fw-semibold">
+                                    Assign to Staff
+                                </label>
+
+                                <select
+                                    id="assigned_to"
+                                    name="assigned_to"
+                                    class="form-select @error('assigned_to') is-invalid @enderror"
+                                    required
+                                >
+                                    <option value="">Select active staff</option>
+                                    @foreach ($staff as $member)
+                                        <option
+                                            value="{{ $member->id }}"
+                                            @selected(old('assigned_to', $activity->assigned_to) == $member->id)
+                                        >
+                                            {{ $member->username }}
+                                        </option>
+                                    @endforeach
+                                </select>
+
+                                @error('assigned_to')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
 
                             {{-- Scheduled Date --}}
                             <div class="col-md-6">
@@ -155,6 +182,40 @@
                                     wrapper-class="mb-0"
                                 />
 
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="start_time" class="form-label fw-semibold">
+                                    Start Time
+                                </label>
+                                <input
+                                    type="time"
+                                    id="start_time"
+                                    name="start_time"
+                                    value="{{ old('start_time', substr($activity->start_time ?? '', 0, 5)) }}"
+                                    class="form-control @error('start_time') is-invalid @enderror"
+                                    required
+                                >
+                                @error('start_time')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="end_time" class="form-label fw-semibold">
+                                    End Time
+                                </label>
+                                <input
+                                    type="time"
+                                    id="end_time"
+                                    name="end_time"
+                                    value="{{ old('end_time', substr($activity->end_time ?? '', 0, 5)) }}"
+                                    class="form-control @error('end_time') is-invalid @enderror"
+                                    required
+                                >
+                                @error('end_time')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
 
 

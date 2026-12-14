@@ -123,6 +123,32 @@
 
                         </div>
 
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                Time
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                value="{{ $activity->start_time ? substr($activity->start_time, 0, 5) . ' - ' . substr($activity->end_time, 0, 5) : 'Not specified' }}"
+                                readonly
+                            >
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                Assigned Staff
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                value="{{ $activity->assignee?->username ?? 'Unassigned' }}"
+                                readonly
+                            >
+                        </div>
+
 
                         {{-- Description --}}
                         <div class="col-12">

@@ -37,3 +37,162 @@
     color: #fff !important;
 }
 
+.activity-calendar-scroll {
+    overflow-x: auto;
+}
+
+.activity-calendar-weekdays,
+.activity-calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    min-width: 840px;
+}
+
+.activity-calendar-weekdays > div {
+    padding: 0.65rem 0.4rem;
+    background: #f5f7fa;
+    color: #495057;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.activity-calendar-grid {
+    border-top: 1px solid #dee2e6;
+    border-left: 1px solid #dee2e6;
+}
+
+.activity-calendar-day {
+    min-width: 0;
+    min-height: 140px;
+    padding: 0.45rem;
+    border-right: 1px solid #dee2e6;
+    border-bottom: 1px solid #dee2e6;
+    background: #fff;
+}
+
+.activity-calendar-day.is-outside-month {
+    background: #f5f7fa;
+    color: #8a929a;
+}
+
+.activity-calendar-day.is-today {
+    box-shadow: inset 0 0 0 2px #198754;
+}
+
+.activity-calendar-day-heading {
+    display: flex;
+    min-height: 1.65rem;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0.35rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.activity-calendar-day-heading .badge {
+    font-size: 0.65rem;
+}
+
+.activity-calendar-event {
+    display: block;
+    overflow: hidden;
+    margin-bottom: 0.35rem;
+    padding: 0.35rem 0.45rem;
+    border-left: 3px solid #198754;
+    border-radius: 0.25rem;
+    background: #e8f4ec;
+    color: #212529;
+    font-size: 0.75rem;
+    line-height: 1.25;
+    text-decoration: none;
+}
+
+.activity-calendar-event:hover,
+.activity-calendar-event:focus {
+    color: #111;
+    filter: brightness(0.97);
+}
+
+.activity-calendar-event.is-completed {
+    border-left-color: #0d6efd;
+    background: #e8f0fe;
+}
+
+.activity-calendar-event.is-cancelled {
+    border-left-color: #6c757d;
+    background: #eceff1;
+}
+
+.activity-calendar-event-time,
+.activity-calendar-event-title,
+.activity-calendar-event-meta {
+    display: block;
+}
+
+.activity-calendar-event-time {
+    font-weight: 700;
+}
+
+.activity-calendar-event-title {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.activity-calendar-event-meta {
+    overflow: hidden;
+    margin-top: 0.1rem;
+    color: #5c636a;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+html.dark-mode .activity-calendar-weekdays > div {
+    background: #262626;
+    color: #e6e6e6;
+}
+
+html.dark-mode .activity-calendar-grid {
+    border-color: #505050;
+}
+
+html.dark-mode .activity-calendar-day {
+    border-color: #505050;
+    background: #303030;
+    color: #f5f5f5;
+}
+
+html.dark-mode .activity-calendar-day.is-outside-month {
+    background: #262626;
+    color: #969696;
+}
+
+html.dark-mode .activity-calendar-event {
+    background: #263b2b;
+    color: #f5f5f5;
+}
+
+html.dark-mode .activity-calendar-event.is-completed {
+    border-left-color: #6ea8fe;
+    background: #26374b;
+}
+
+html.dark-mode .activity-calendar-event.is-cancelled {
+    border-left-color: #9da5ad;
+    background: #3a3a3a;
+}
+
+html.dark-mode .activity-calendar-event-meta {
+    color: #c4c4c4;
+}
+
+@media (min-width: 1200px) {
+    .activity-calendar-weekdays,
+    .activity-calendar-grid {
+        min-width: 0;
+    }
+}
+

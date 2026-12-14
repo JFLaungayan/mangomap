@@ -257,6 +257,7 @@ public function mapLots()
 
         'activities' => function ($query) {
             $query
+                ->with('assignee:id,username')
                 ->select(
                     'id',
                     'lot_id',
@@ -265,6 +266,9 @@ public function mapLots()
                     'description',
                     'status',
                     'scheduled_date',
+                    'start_time',
+                    'end_time',
+                    'assigned_to',
                     'updated_at'
                 )
                 ->where(
@@ -274,11 +278,12 @@ public function mapLots()
                 ->where(
                     'scheduled_date',
                     '>=',
-                    now()
+                    today()
                 )
                 ->orderBy(
                     'scheduled_date'
                 )
+                ->orderBy('start_time')
                 ->limit(3);
         },
     ])

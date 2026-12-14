@@ -76,7 +76,10 @@ class DashboardController extends Controller
     {
         $today = Carbon::today();
 
-        $query = Activity::with('lot')
+        $query = Activity::with([
+            'lot',
+            'assignee',
+        ])
             ->where('status', 'Scheduled')
             ->whereDate(
                 'scheduled_date',
@@ -123,6 +126,7 @@ class DashboardController extends Controller
 
         return $query
             ->orderBy('scheduled_date')
+            ->orderBy('start_time')
             ->limit(5)
             ->get()
             ->map(function ($activity) {
@@ -133,7 +137,10 @@ class DashboardController extends Controller
                     'date' => Carbon::parse(
                         $activity->scheduled_date
                     )->format('M d, Y'),
-                    'scheduled_by' => $activity->created_by ?? '—',
+                    'time' => $activity->start_time && $activity->end_time
+                        ? substr($activity->start_time, 0, 5).' - '.substr($activity->end_time, 0, 5)
+                        : '—',
+                    'assigned_to' => $activity->assignee?->username ?? 'Unassigned',
                 ];
             });
     }

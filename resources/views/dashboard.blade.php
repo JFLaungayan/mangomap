@@ -217,7 +217,8 @@
                         <th>Activity</th>
                         <th>Lot</th>
                         <th>Date</th>
-                        <th>Scheduled By</th>
+                        <th>Time</th>
+                        <th>Assigned Staff</th>
                     </tr>
                 </thead>
 
