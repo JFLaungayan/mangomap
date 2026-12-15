@@ -81,7 +81,7 @@
                 <span class="menu-text show-expanded">Lots</span>
             </a>
 
-            <a href="{{ route('activities.calendar') }}" class="{{ request()->routeIs('activities.*') ? 'active' : '' }}">
+            <a href="{{ route('activities.index') }}" class="{{ request()->routeIs('activities.*') ? 'active' : '' }}">
                 <span class="material-icons">event</span>
                 <span class="menu-text show-expanded">Activities</span>
             </a>

@@ -54,7 +54,7 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsActive::class])->gro
           ->name('lots.update');
      Route::get('/lots', [LotController::class, 'index'])
           ->name('lots.index');
-     Route::get('/activities', fn () => redirect()->route('activities.calendar'))
+     Route::get('/activities', fn () => redirect()->route('activities.index'))
           ->name('activities.home');
      Route::get('/activities/list', [ActivityController::class, 'index'])
           ->name('activities.index');
