@@ -6,8 +6,6 @@ use Illuminate\Http\Request;
 use App\Models\Lot;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
-use App\Models\LotViewpoint;
-use Illuminate\Support\Facades\Storage;
 
 class LotController extends Controller
 {
@@ -143,10 +141,6 @@ public function store(Request $request)
         'coordinates.*.lat' => 'required|numeric',
         'coordinates.*.lng' => 'required|numeric',
 
-        'viewpoints' => 'nullable|array',
-        'viewpoints.*.lat' => 'required|numeric',
-        'viewpoints.*.lng' => 'required|numeric',
-        'viewpoints.*.image' => 'required|image|max:10240',
     ]);
 
     $lot = Lot::create([
@@ -158,26 +152,9 @@ public function store(Request $request)
         'coordinates' => $validated['coordinates'],
     ]);
 
-    foreach ($validated['viewpoints'] ?? [] as $viewpoint) {
-
-        $imagePath = $viewpoint['image']->store(
-            'lot-viewpoints',
-            'public'
-        );
-
-        $lot->viewpoints()->create([
-            'coordinates' => [
-                'lat' => $viewpoint['lat'],
-                'lng' => $viewpoint['lng'],
-            ],
-            'image' => $imagePath,
-        ]);
-
-    }
-
     return response()->json([
         'message' => 'Lot created successfully.',
-        'lot' => $lot->load('viewpoints'),
+        'lot' => $lot,
     ], 201);
 }
 
@@ -208,10 +185,6 @@ public function update(Request $request, Lot $lot)
         'coordinates.*.lat' => 'required|numeric',
         'coordinates.*.lng' => 'required|numeric',
 
-        'viewpoints' => 'sometimes|array',
-        'viewpoints.*.id' => 'required|integer',
-        'viewpoints.*.lat' => 'required|numeric',
-        'viewpoints.*.lng' => 'required|numeric',
     ]);
 
     $conflict = DB::transaction(function () use ($lot, &$validated) {
@@ -221,18 +194,7 @@ public function update(Request $request, Lot $lot)
             return true;
         }
 
-        $current->update(collect($validated)->except(['viewpoints', 'updated_at'])->all());
-
-        foreach ($validated['viewpoints'] ?? [] as $viewpoint) {
-            $current->viewpoints()
-                ->whereKey($viewpoint['id'])
-                ->update([
-                    'coordinates' => [
-                        'lat' => $viewpoint['lat'],
-                        'lng' => $viewpoint['lng'],
-                    ],
-                ]);
-        }
+        $current->update(collect($validated)->except(['updated_at'])->all());
 
         return false;
     });
@@ -253,8 +215,6 @@ public function update(Request $request, Lot $lot)
 public function mapLots()
 {
     $lots = Lot::with([
-        'viewpoints',
-
         'activities' => function ($query) {
             $query
                 ->with('assignee:id,username')
@@ -275,22 +235,17 @@ public function mapLots()
                     'status',
                     'Scheduled'
                 )
-                ->where(
-                    'scheduled_date',
-                    '>=',
-                    today()
-                )
                 ->orderBy(
                     'scheduled_date'
                 )
-                ->orderBy('start_time')
-                ->limit(3);
+                ->orderBy('start_time');
         },
     ])
         ->select(
             'id',
             'lot_tag',
             'lot_name',
+            'tree_count',
             'description',
             'status',
             'coordinates',
@@ -299,76 +254,5 @@ public function mapLots()
         ->get();
 
     return response()->json($lots);
-}
-
-public function storeViewpoint(
-    Request $request,
-    Lot $lot
-) {
-    $validated = $request->validate([
-        'lat' => [
-            'required',
-            'numeric',
-        ],
-
-        'lng' => [
-            'required',
-            'numeric',
-        ],
-
-        'image' => [
-            'required',
-            'image',
-            'max:10240',
-        ],
-    ]);
-
-    $imagePath =
-        $validated['image']->store(
-            'lot-viewpoints',
-            'public'
-        );
-
-    $viewpoint =
-        $lot->viewpoints()->create([
-            'coordinates' => [
-                'lat' => $validated['lat'],
-                'lng' => $validated['lng'],
-            ],
-
-            'image' => $imagePath,
-        ]);
-
-    return response()->json([
-        'message' =>
-            'Viewpoint added successfully.',
-
-        'viewpoint' =>
-            $viewpoint,
-    ], 201);
-}
-
-public function destroyViewpoint(
-    Lot $lot,
-    LotViewpoint $viewpoint
-) {
-    abort_unless(
-        $viewpoint->lot_id === $lot->id,
-        404
-    );
-
-    if ($viewpoint->image) {
-        Storage::disk('public')
-            ->delete(
-                $viewpoint->image
-            );
-    }
-
-    $viewpoint->delete();
-
-    return response()->json([
-        'message' =>
-            'Viewpoint deleted successfully.',
-    ]);
 }
 }

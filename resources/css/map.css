@@ -332,7 +332,7 @@ body.map-page #map {
    ========================= */
 
 .lot-details-body {
-    flex: 1;
+    flex: 0 1 auto;
     min-height: 0;
 
     padding: 12px 20px 20px;
@@ -469,7 +469,7 @@ html.dark-mode .lot-details-body .form-select option {
 
     border-radius: 50%;
 
-    background: #0E5C17;
+    background: #4d96d1;
     color: white;
 
     border: 3px solid white;
@@ -495,110 +495,7 @@ html.dark-mode .lot-details-body .form-select option {
 
     border-left: 8px solid transparent;
     border-right: 8px solid transparent;
-    border-top: 12px solid #0E5C17;
-}
-
-.viewpoint-map-pin-body {
-    width: 32px;
-    height: 32px;
-
-    border-radius: 50%;
-
-    background: #a855f7;
-    border: 3px solid #ffffff;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    box-shadow:
-        0 2px 5px rgba(0, 0, 0, 0.4);
-
-    cursor: pointer;
-}
-
-.viewpoint-map-pin-body .material-icons {
-    color: #ffffff;
-    font-size: 18px;
-}
-
-.viewpoint-map-pin-body:hover {
-    transform: scale(1.1);
-}
-
-.viewpoint-map-pin {
-    background: transparent !important;
-    border: none !important;
-}
-
-.viewpoint-pin {
-    width: 36px;
-    height: 36px;
-
-    background: #9c4dcc;
-    border: 3px solid #ffffff;
-    border-radius: 50% 50% 50% 0;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    transform: rotate(-45deg);
-
-    box-shadow:
-        0 2px 5px rgba(0, 0, 0, 0.45);
-
-    cursor: pointer;
-}
-
-.viewpoint-pin .material-icons {
-    color: #ffffff;
-    font-size: 19px;
-
-    /* Counter the pin rotation */
-    transform: rotate(45deg);
-}
-
-.viewpoint-panorama-modal {
-    position: absolute;
-    inset: 0;
-    z-index: 9999;
-    pointer-events: auto;
-    background: rgba(0, 0, 0, 0.65);
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    padding: 30px;
-}
-
-.viewpoint-panorama-container {
-    width: min(1100px, 95%);
-    height: min(700px, 90%);
-
-    background: var(--bs-body-bg);
-    border-radius: 12px;
-
-    overflow: hidden;
-
-    display: flex;
-    flex-direction: column;
-}
-
-.viewpoint-panorama-header {
-    padding: 14px 18px;
-
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    border-bottom: 1px solid var(--bs-border-color);
-}
-
-.viewpoint-panorama {
-    flex: 1;
-    min-height: 0;
+    border-top: 12px solid #4d96d1;
 }
 
 .remove-coordinate-row {
@@ -702,7 +599,7 @@ html.dark-mode .lot-details-body .form-select option {
     color: #198754;
 }
 
-.lot-panel-tab.active::after {
+.lot-panel-tab::after {
     content: '';
 
     position: absolute;
@@ -714,6 +611,14 @@ html.dark-mode .lot-details-body .form-select option {
     height: 2px;
 
     background: #198754;
+    transform: scaleX(0);
+    opacity: 0;
+    transition: transform .22s cubic-bezier(.22, 1, .36, 1), opacity .18s ease;
+}
+
+.lot-panel-tab.active::after {
+    transform: scaleX(1);
+    opacity: 1;
 }
 
 .lot-panel-close {
@@ -753,7 +658,7 @@ html.dark-mode .lot-details-body .form-select option {
 ========================= */
 
 #view-lot-details-panel .lot-details-body {
-    flex: 1;
+    flex: 0 1 auto;
     min-height: 0;
 
     padding: 16px 20px 20px;
@@ -767,6 +672,18 @@ html.dark-mode .lot-details-body .form-select option {
 
 .lot-tab-content.active {
     display: block;
+    animation: lotTabFadeIn .22s cubic-bezier(.22, 1, .36, 1);
+}
+
+@keyframes lotTabFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .lot-tab-actions {
@@ -804,12 +721,13 @@ html.dark-mode .lot-details-body .form-select option {
 }
 
 .quick-activity-card {
-    margin: 0 0 18px;
+    margin: 0 0 14px;
     padding: 16px;
     border: 1px solid #dce8d8;
     border-radius: 16px;
     background: linear-gradient(150deg, #f4f9f1, #fff 72%);
     box-shadow: 0 8px 24px rgba(46, 81, 46, .08);
+    animation: lotTabFadeIn .22s cubic-bezier(.22, 1, .36, 1);
 }
 
 .quick-activity-card[hidden] { display: none; }
@@ -1010,152 +928,8 @@ html.dark-mode .lot-details-body .form-select option {
 }
 
 
-/* =========================
-   VIEWPOINTS TAB
-========================= */
-
-#view-lot-viewpoints-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.lot-saved-viewpoint {
-    padding: 10px 12px;
-
-    border: 1px solid var(--bs-border-color);
-    border-radius: 6px;
-}
-
-.lot-saved-viewpoint-info {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.lot-saved-viewpoint-info .material-icons {
-    color: var(--bs-secondary-color);
-
-    font-size: 18px;
-}
-
-.lot-saved-viewpoint-actions {
-    display: flex;
-    gap: 6px;
-
-    margin-top: 10px;
-}
-
 .create-lot-body {
     padding-top: 20px;
-}
-
-.create-lot-viewpoints {
-    margin-top: 20px;
-    padding-top: 16px;
-
-    border-top: 1px solid var(--bs-border-color);
-}
-
-.create-viewpoint-button {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-}
-
-.create-viewpoint-button .material-icons {
-    font-size: 16px;
-}
-
-.lot-empty-viewpoint {
-    margin-top: 0;
-}
-
-#lot-viewpoints-list .lot-saved-viewpoint {
-    padding: 10px 12px;
-
-    border: 1px solid var(--bs-border-color);
-    border-radius: 6px;
-
-    background: var(--bs-body-bg);
-}
-
-#lot-viewpoints-list .lot-saved-viewpoint-actions .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-
-    font-size: 12px;
-}
-
-#lot-viewpoints-list .lot-saved-viewpoint-actions .material-icons {
-    font-size: 16px;
-}
-
-/* =========================
-   VIEWPOINT PLACEMENT CURSOR
-========================= */
-
-#map.placing-viewpoint {
-    cursor: crosshair !important;
-}
-
-#map.placing-viewpoint .leaflet-pane,
-#map.placing-viewpoint .leaflet-interactive {
-    cursor: crosshair !important;
-}
-
-#map.placing-viewpoint .lot-details-panel {
-    cursor: default !important;
-}
-
-#map.placing-viewpoint button {
-    cursor: pointer !important;
-}
-
-#map.placing-viewpoint input {
-    cursor: text !important;
-}
-
-/* =========================
-   VIEWPOINT ACTION BUTTONS
-========================= */
-
-.viewpoint-action-button {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-
-    padding: 4px 8px;
-
-    font-size: 12px;
-    line-height: 1;
-
-    border: none;
-}
-
-.viewpoint-action-button .material-icons {
-    font-size: 16px;
-}
-
-.viewpoint-view-button {
-    background: #0dcaf0;
-    color: #fff;
-}
-
-.viewpoint-view-button:hover {
-    background: #31d2f2;
-    color: #fff;
-}
-
-.viewpoint-delete-button {
-    background: #dc3545;
-    color: #fff;
-}
-
-.viewpoint-delete-button:hover {
-    background: #bb2d3b;
-    color: #fff;
 }
 
 .lot-upcoming-activity-header {
@@ -1239,12 +1013,11 @@ body.map-page .lot-search-result-title { color: var(--map-ink); font-size: 13px;
 body.map-page .lot-search-result-description { color: var(--map-muted); }
 
 body.map-page .map-lot-controls {
-    top: 20px;
+    top: 24px;
     left: 372px;
     gap: 10px;
 }
 
-body.map-page .map-lot-controls button,
 body.map-page .map-create-lot {
     display: inline-flex;
     align-items: center;
@@ -1252,18 +1025,19 @@ body.map-page .map-create-lot {
     gap: 7px;
     height: 48px;
     padding: 0 17px;
-    border: 1px solid rgba(27, 86, 48, .1);
-    border-radius: 14px;
-    background: linear-gradient(140deg, #347c4d, #23643d);
+    border: 1px solid rgba(11, 71, 36, .25);
+    border-radius: 12px;
+    background: hsl(145deg 68% 40%);
     box-shadow: var(--map-shadow);
     color: #fff;
     font-size: 13px;
     font-weight: 650;
 }
 
-body.map-page .map-lot-controls button:hover,
-body.map-page .map-create-lot:hover { background: var(--map-forest-dark); }
-body.map-page .map-lot-controls .material-icons { font-size: 19px; }
+body.map-page .map-create-lot:hover {
+    filter: brightness(108%);
+    color: #fff;
+}
 
 body.map-page .map-zoom {
     top: auto;
@@ -1283,7 +1057,9 @@ body.map-page .leaflet-control-attribution { margin: 0 8px 7px 0; padding: 3px 7
 body.map-page #view-lot-details-panel {
     width: min(430px, calc(100% - 18px));
     margin: 12px;
-    height: calc(100% - 24px);
+    height: auto;
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
     border: 1px solid rgba(42, 77, 46, .12);
     border-radius: 20px;
     background: #fbfcfa;
@@ -1309,28 +1085,32 @@ body.map-page #view-lot-details-panel .lot-panel-tab.active { color: var(--map-f
 body.map-page #view-lot-details-panel .lot-panel-tab.active::after { height: 3px; border-radius: 3px 3px 0 0; background: #388455; }
 body.map-page #view-lot-details-panel .lot-panel-close { width: 34px; height: 34px; border-radius: 11px; color: #738174; }
 body.map-page #view-lot-details-panel .lot-panel-close:hover { color: var(--map-forest); background: #e4eee2; }
-body.map-page #view-lot-details-panel .lot-details-body { padding: 20px; scrollbar-color: #c4d3c1 transparent; }
+body.map-page #view-lot-details-panel .lot-details-body { padding: 16px 18px 18px; scrollbar-color: #c4d3c1 transparent; }
 
-body.map-page .lot-tab-actions { gap: 9px; margin-bottom: 21px; }
+body.map-page .lot-tab-actions { gap: 9px; margin-bottom: 14px; }
 body.map-page .lot-tab-actions .btn { min-height: 40px; padding: 8px 12px; border-radius: 11px; font-size: 12px; font-weight: 600; }
 body.map-page .lot-tab-actions .btn-info { border-color: #dce8df; background: #eef5ef; color: #3a6545 !important; }
 body.map-page .lot-tab-actions .btn-info:hover { background: #e2eee3; }
 body.map-page .lot-tab-section-title { margin: 3px 0 12px; color: #344a38; font-size: 13px; letter-spacing: .01em; }
 
 body.map-page #lot-tab-details .lot-detail-box {
-    gap: 5px;
-    margin-bottom: 11px;
-    padding: 13px 14px;
-    min-height: 65px;
+    gap: 12px;
+    margin-bottom: 9px;
+    padding: 11px 14px;
+    min-height: 0;
     border: 1px solid #e5ebe3;
     border-radius: 13px;
     background: #fff;
     box-shadow: 0 2px 6px rgba(35, 57, 37, .025);
 }
 
+body.map-page #lot-tab-details .lot-detail-box:last-child {
+    margin-bottom: 0;
+}
+
 body.map-page #lot-tab-details .lot-detail-label { color: #829084; font-size: 10px; font-weight: 700; letter-spacing: .045em; text-transform: uppercase; }
-body.map-page #lot-tab-details .lot-detail-value { color: #2f4133; font-size: 14px; font-weight: 600; line-height: 1.45; }
-body.map-page #lot-tab-details .lot-detail-description-box { min-height: 100px; }
+body.map-page #lot-tab-details .lot-detail-value { color: #2f4133; font-size: 14px; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
+body.map-page #lot-tab-details .lot-detail-description-box { min-height: 0; }
 body.map-page .lot-status-badge { padding: 4px 10px; border-radius: 99px; font-size: 11px; }
 
 body.map-page .lot-upcoming-activities { gap: 9px; }
@@ -1345,36 +1125,121 @@ body.map-page .lot-upcoming-activity:hover { border-color: #c9ddc8; background: 
 body.map-page .lot-upcoming-activity-title { color: #2d4232; font-size: 13px; }
 body.map-page .lot-upcoming-activity-date, body.map-page .lot-upcoming-activity-type { color: #778579; font-size: 11px; }
 
-body.map-page #view-lot-viewpoints-list { gap: 10px; }
-body.map-page #view-lot-viewpoints-list .lot-saved-viewpoint,
-body.map-page #lot-viewpoints-list .lot-saved-viewpoint { padding: 14px; border-color: #e3ebe1; border-radius: 13px; background: #fff; }
-
 /* Shared create, edit and coordinate panels */
 body.map-page .lot-details-panel:not(#view-lot-details-panel) {
     width: min(430px, calc(100% - 18px));
     margin: 12px;
-    height: calc(100% - 24px);
+    height: auto;
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
     border: 1px solid rgba(42, 77, 46, .12);
     border-radius: 20px;
     background: #fbfcfa;
     box-shadow: 0 18px 48px rgba(17, 36, 21, .23);
+    animation: lotTabFadeIn .2s cubic-bezier(.22, 1, .36, 1);
 }
 
-body.map-page .lot-details-header { padding: 22px 22px 16px; border-bottom: 1px solid #e8eee6; }
-body.map-page .lot-details-header h5 { color: #2c4932; font-size: 18px; }
-body.map-page .lot-details-body { padding: 20px 22px; }
-body.map-page .lot-details-body label { margin-bottom: 6px; color: #596d5b; font-size: 11px; font-weight: 700; }
+body.map-page .lot-details-header {
+    align-items: center;
+    gap: 12px;
+    padding: 18px 20px 15px;
+    border-bottom: 1px solid #e8eee6;
+    background: #f2f7f0;
+    border-radius: 20px 20px 0 0;
+}
+body.map-page .lot-details-header h5 { color: #2c4932; font-size: 17px; }
+body.map-page .lot-details-header .lot-panel-close { width: 34px; height: 34px; border-radius: 11px; color: #738174; }
+body.map-page .lot-details-header .lot-panel-close:hover { color: var(--map-forest); background: #e4eee2; }
+body.map-page .lot-details-body { padding: 18px 20px; scrollbar-color: #c4d3c1 transparent; }
+body.map-page .lot-details-body label {
+    margin-bottom: 5px;
+    color: #596d5b;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
 body.map-page .lot-details-body .form-control,
 body.map-page .lot-details-body .form-select,
-body.map-page .lot-details-body textarea { min-height: 42px; border-color: #dfe8dc; border-radius: 10px; font-size: 13px; }
-body.map-page .lot-details-footer { padding: 15px 20px; border-color: #e7ede5; background: #fff; }
-body.map-page .lot-details-footer .btn { min-height: 40px; border-radius: 10px; font-weight: 600; }
-body.map-page .lot-edit-boundary-note { border-color: #e0e9de; border-radius: 12px; background: #f3f7f1; }
+body.map-page .lot-details-body textarea {
+    min-height: 40px;
+    border-color: #dbe6d8;
+    border-radius: 10px;
+    background-color: #ffffff;
+    font-size: 13px;
+}
+body.map-page #edit-lot-description {
+    min-height: 84px;
+    resize: vertical;
+    line-height: 1.45;
+}
+body.map-page .lot-details-footer {
+    gap: 10px;
+    padding: 14px 20px;
+    border-color: #e7ede5;
+    border-radius: 0 0 20px 20px;
+    background: #f7faf6;
+}
+body.map-page .lot-details-footer .btn {
+    min-height: 40px;
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 650;
+}
+body.map-page .lot-details-footer .btn-light {
+    border-color: #dbe3da;
+    background: #eef2ed;
+    color: #3f4f42;
+}
+body.map-page .lot-details-footer .btn-light:hover {
+    background: #e2e8e0;
+}
+body.map-page .lot-details-footer .btn-success {
+    border-color: #2e7d32;
+    background: #2e7d32;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(46, 125, 50, .2);
+}
+body.map-page .lot-details-footer .btn-success:hover {
+    border-color: #1b5e20;
+    background: #1b5e20;
+}
+body.map-page .lot-edit-boundary-note {
+    align-items: center;
+    gap: 11px;
+    margin-top: 0;
+    padding: 11px 13px;
+    border-color: #dce8da;
+    border-radius: 12px;
+    background: #f2f7f0;
+}
+body.map-page .lot-edit-boundary-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 auto;
+    border-radius: 9px;
+    background: #e1f0df;
+    color: #2e7d32;
+    font-size: 18px;
+}
+body.map-page .lot-edit-boundary-title {
+    color: #2c4932;
+    font-size: 12px;
+    font-weight: 700;
+}
+body.map-page .lot-edit-boundary-text {
+    margin-top: 1px;
+    color: #6b7d6d;
+    font-size: 11px;
+    line-height: 1.35;
+}
 
 /* Crisp, calm map markers */
-body.map-page .lot-map-pin-body { width: 42px; height: 42px; border: 3px solid #fff; background: #2d7547; box-shadow: 0 4px 12px rgba(14, 39, 22, .35); font-size: 11px; }
-body.map-page .lot-map-pin-tip { border-top-color: #2d7547; }
-body.map-page .viewpoint-map-pin-body { background: #bc7440; box-shadow: 0 4px 12px rgba(51, 34, 19, .3); }
+body.map-page .lot-map-pin-body { width: 42px; height: 42px; border: 3px solid #fff; background: #4d96d1; box-shadow: 0 4px 12px rgba(14, 39, 22, .35); font-size: 11px; }
+body.map-page .lot-map-pin-tip { border-top-color: #4d96d1; }
 body.map-page .leaflet-editing-icon { border-color: #f0a23a !important; box-shadow: 0 1px 5px rgba(0,0,0,.25); }
 
 body.map-page button, body.map-page a, body.map-page input, body.map-page select, body.map-page textarea { transition-duration: .16s; }
@@ -1400,16 +1265,26 @@ html.dark-mode body.map-page #view-lot-details-panel .lot-panel-tab.active { col
 html.dark-mode body.map-page .lot-tab-section-title,
 html.dark-mode body.map-page #lot-tab-details .lot-detail-value { color: #e0e9e0; }
 html.dark-mode body.map-page #lot-tab-details .lot-detail-box,
-html.dark-mode body.map-page .lot-upcoming-activity,
-html.dark-mode body.map-page #view-lot-viewpoints-list .lot-saved-viewpoint,
-html.dark-mode body.map-page #lot-viewpoints-list .lot-saved-viewpoint { border-color: #3b4a3d; background: #263129; }
+html.dark-mode body.map-page .lot-upcoming-activity { border-color: #3b4a3d; background: #263129; }
 html.dark-mode body.map-page #lot-tab-details .lot-detail-label,
 html.dark-mode body.map-page .lot-upcoming-activity-date,
 html.dark-mode body.map-page .lot-upcoming-activity-type { color: #9bac9d; }
 html.dark-mode body.map-page .lot-upcoming-activity-title { color: #e1ebe1; }
-html.dark-mode body.map-page .lot-details-header { border-color: #3b4a3d; }
+html.dark-mode body.map-page .lot-details-header { border-color: #3b4a3d; background: #26332a; }
 html.dark-mode body.map-page .lot-details-header h5 { color: #d8e8d8; }
-html.dark-mode body.map-page .lot-details-footer { border-color: #3b4a3d; background: #202922; }
+html.dark-mode body.map-page .lot-details-header .lot-panel-close { color: #a4b3a5; }
+html.dark-mode body.map-page .lot-details-header .lot-panel-close:hover { color: #e4ece4; background: #344538; }
+html.dark-mode body.map-page .lot-details-body label { color: #b7c8b9; }
+html.dark-mode body.map-page .lot-details-body .form-control,
+html.dark-mode body.map-page .lot-details-body .form-select,
+html.dark-mode body.map-page .lot-details-body textarea { border-color: #425344; background-color: #263129; color: #e5eee5; }
+html.dark-mode body.map-page .lot-details-footer { border-color: #3b4a3d; background: #242e26; }
+html.dark-mode body.map-page .lot-details-footer .btn-light { border-color: #3e4e40; background: #2c382e; color: #dce7dd; }
+html.dark-mode body.map-page .lot-details-footer .btn-light:hover { background: #364538; }
+html.dark-mode body.map-page .lot-edit-boundary-note { border-color: #3b4a3d; background: #263129; }
+html.dark-mode body.map-page .lot-edit-boundary-icon { background: #314735; color: #9bd3a6; }
+html.dark-mode body.map-page .lot-edit-boundary-title { color: #e0e9e0; }
+html.dark-mode body.map-page .lot-edit-boundary-text { color: #a4b3a5; }
 html.dark-mode body.map-page .quick-activity-card { border-color: #3d5541; background: linear-gradient(150deg, #26382b, #202922 72%); }
 html.dark-mode body.map-page .quick-activity-heading h3 { color: #d9eadb; }
 html.dark-mode body.map-page .quick-activity-heading p,
@@ -1424,18 +1299,29 @@ html.dark-mode body.map-page .quick-activity-footer { border-color: #3d4a3e; }
 @media (max-width: 700px) {
     body.map-page .map-search { top: 14px; left: 14px; width: min(330px, calc(100% - 28px)); height: 46px; }
     body.map-page #map-search-button { height: 44px; }
-    body.map-page .map-lot-controls { top: 70px; left: 14px; }
-    body.map-page .map-lot-controls button { height: 42px; border-radius: 12px; }
+    body.map-page .map-lot-controls { top: 74px; left: 14px; }
+    body.map-page .map-lot-controls .button-82-pushable { height: 36px; }
+    body.map-page .map-lot-controls .button-82-front { height: 40px; padding: 0 14px; border-radius: 12px; }
     body.map-page .map-zoom { bottom: 18px; left: 14px; }
-    body.map-page #view-lot-details-panel,
+    body.map-page #view-lot-details-panel {
+        top: auto;
+        right: 8px;
+        bottom: 8px;
+        left: 8px;
+        width: auto;
+        height: auto;
+        max-height: min(76dvh, calc(100dvh - 16px));
+        margin: 0;
+        border-radius: 20px;
+    }
     body.map-page .lot-details-panel:not(#view-lot-details-panel) {
         top: auto;
         right: 8px;
         bottom: 8px;
         left: 8px;
         width: auto;
-        height: min(76dvh, 690px);
-        max-height: calc(100% - 16px);
+        height: auto;
+        max-height: min(82dvh, calc(100dvh - 16px));
         margin: 0;
         border-radius: 20px;
     }
@@ -1444,8 +1330,8 @@ html.dark-mode body.map-page .quick-activity-footer { border-color: #3d4a3e; }
 }
 
 @media (max-width: 420px) {
-    body.map-page .map-lot-controls { top: 68px; }
-    body.map-page .map-lot-controls button { padding: 0 13px; font-size: 12px; }
+    body.map-page .map-lot-controls { top: 72px; }
+    body.map-page .map-lot-controls .button-82-front { padding: 0 12px; font-size: 12px; }
     body.map-page #view-lot-details-panel .lot-panel-tabs { padding-right: 8px; padding-left: 9px; }
     body.map-page #view-lot-details-panel .lot-panel-tab { padding: 0 8px; font-size: 11px; }
 }
@@ -1488,56 +1374,740 @@ html.dark-mode body.map-page .quick-activity-footer { border-color: #3d4a3e; }
     font-size: 16px;
 }
 
-.create-lot-viewpoints {
-    margin-top: 20px;
-    padding-top: 16px;
-
-    border-top: 1px solid var(--bs-border-color);
-}
-
-.create-viewpoint-button {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-
-    font-size: 12px;
-}
-
-.create-viewpoint-button .material-icons {
-    font-size: 16px;
-}
-
 #lot-details-panel textarea {
     min-height: 100px;
     resize: vertical;
 }
 
-#save-new-lot-viewpoint {
+body.map-page .map-lot-controls .button-82-pushable {
+    height: 40px;
+    transition: filter 250ms;
+}
+
+body.map-page .map-lot-controls .button-82-shadow,
+body.map-page .map-lot-controls .button-82-edge,
+body.map-page .map-lot-controls .button-82-front {
+    border-radius: 12px;
+}
+
+body.map-page .map-lot-controls .button-82-front {
+    display: inline-flex;
+    height: 44px;
+    gap: 7px;
+    padding: 0 18px;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+body.map-page .map-lot-controls .button-82-front > .material-icons {
+    font-size: 19px;
+}
+
+body.map-page .map-display-control {
+    position: relative;
+}
+
+body.map-page .map-display-toggle {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+body.map-page .map-display-chevron {
+    margin-left: 2px;
+    font-size: 18px !important;
+    transition: transform .16s ease;
+}
+
+body.map-page .map-display-toggle[aria-expanded="true"] .map-display-chevron {
+    transform: rotate(180deg);
+}
+
+body.map-page .map-display-menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    z-index: 1200;
+    width: 250px;
+    padding: 8px 14px;
+    border: 1px solid rgba(27, 86, 48, .12);
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 16px 38px rgba(24, 43, 29, .2);
+}
+
+body.map-page .map-display-menu[hidden] {
+    display: none;
+}
+
+body.map-page .map-display-section {
+    min-width: 0;
+    margin: 0;
+    padding: 10px 0;
+    border: 0;
+}
+
+body.map-page .map-display-section + .map-display-section {
+    border-top: 1px solid #e4ebe2;
+}
+
+body.map-page .map-display-section legend {
+    float: none;
+    width: auto;
+    margin: 0 0 6px;
+    color: #718174;
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+body.map-page .map-display-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 38px;
+    margin: 0;
+    padding: 5px 7px;
+    border-radius: 9px;
+    color: #38413c;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 550;
+}
+
+body.map-page .map-display-option:hover {
+    background: #f0f6ee;
+}
+
+body.map-page .map-display-option input {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 auto;
+    margin: 0;
+    accent-color: #2d7547;
+}
+
+body.map-page .map-display-option-icon {
+    color: #52815e;
+    font-size: 18px;
+}
+
+body.map-page #view-lot-details-panel .lot-panel-tab.active {
+    color: #256b43;
+}
+
+body.map-page #view-lot-details-panel .lot-panel-tab.active::after {
+    background: #2d7547;
+}
+
+body.map-page #view-lot-details-panel .lot-panel-close:hover {
+    color: #256b43;
+    background: #e9f3e8;
+}
+
+body.map-page #lot-tab-details .lot-tab-actions {
+    margin-bottom: 14px;
+}
+
+body.map-page #lot-tab-details .lot-tab-actions .btn {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-
-    padding: 6px 10px;
-
+    justify-content: center;
+    gap: 6px;
+    min-height: 39px;
+    border-radius: 10px;
     font-size: 12px;
-    line-height: 1;
+    font-weight: 650;
 }
 
-#save-new-lot-viewpoint .material-icons {
+body.map-page #lot-tab-details #edit-lot-details {
+    border-color: #2d7547;
+    background: #2d7547;
+}
+
+body.map-page #lot-tab-details #edit-lot-details:hover {
+    border-color: #1d5737;
+    background: #1d5737;
+}
+
+body.map-page #lot-tab-details .lot-detail-box {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    min-height: 0;
+    padding: 11px 14px;
+    border-color: #e5ebe3;
+    border-radius: 14px;
+}
+
+body.map-page #lot-tab-details .lot-detail-box-content {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+body.map-page #lot-tab-details .lot-detail-metric-icon {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: 10px;
+    background: #e9f3e8;
+    color: #2d7547;
+    font-size: 19px;
+}
+
+body.map-page #lot-tab-details .lot-detail-description-box {
+    display: block;
+    min-height: 0;
+    padding: 12px 14px;
+}
+
+body.map-page #lot-tab-details .lot-detail-description-box .lot-detail-value {
+    margin-top: 5px;
+    color: #4a4651;
+    font-size: 13px;
+    font-weight: 450;
+    line-height: 1.5;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+body.map-page :focus-visible {
+    outline-color: rgba(62, 139, 83, .42);
+}
+
+html.dark-mode body.map-page .map-display-menu {
+    border-color: #3d4a3e;
+    background: #252e27;
+    color: #e4ece4;
+}
+
+html.dark-mode body.map-page .map-display-section + .map-display-section {
+    border-color: #3d4a3e;
+}
+
+html.dark-mode body.map-page .map-display-section legend {
+    color: #a4b3a5;
+}
+
+html.dark-mode body.map-page .map-display-option {
+    color: #e4ece4;
+}
+
+html.dark-mode body.map-page .map-display-option:hover {
+    background: #344538;
+}
+
+html.dark-mode body.map-page #lot-tab-details .lot-detail-box {
+    border-color: #3b4a3d;
+    background: #263129;
+}
+
+html.dark-mode body.map-page #lot-tab-details .lot-detail-description-box .lot-detail-value {
+    color: #c9c3d2;
+}
+
+html.dark-mode body.map-page #lot-tab-details .lot-detail-metric-icon {
+    background: #314735;
+    color: #9bd3a6;
+}
+
+/* =========================
+   LOT ACTIVITY CALENDAR
+========================= */
+
+body.map-page .lot-schedule-toolbar {
+    margin-bottom: 12px;
+}
+
+body.map-page .lot-add-activity-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #cfe3d1;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #f1f8f2 0%, #ffffff 100%);
+    color: #1f3b26;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(24, 43, 29, .05);
+    transition:
+        transform .18s cubic-bezier(.22, 1, .36, 1),
+        border-color .18s ease,
+        box-shadow .18s ease,
+        background .18s ease;
+}
+
+body.map-page .lot-add-activity-btn:hover {
+    border-color: #82c48e;
+    background: linear-gradient(135deg, #e7f4e9 0%, #ffffff 100%);
+    box-shadow: 0 6px 16px rgba(30, 82, 42, .12);
+    transform: translateY(-1px);
+}
+
+body.map-page .lot-add-activity-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 6px rgba(30, 82, 42, .1);
+}
+
+body.map-page .lot-add-activity-icon {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 auto;
+    border-radius: 10px;
+    background: #2e7d32;
+    color: #ffffff;
+    box-shadow: 0 3px 8px rgba(46, 125, 50, .24);
+    transition: transform .18s cubic-bezier(.22, 1, .36, 1), background .18s ease;
+}
+
+body.map-page .lot-add-activity-icon .material-icons {
+    font-size: 19px;
+}
+
+body.map-page .lot-add-activity-btn:hover .lot-add-activity-icon {
+    background: #1b5e20;
+    transform: scale(1.04);
+}
+
+body.map-page .lot-add-activity-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+}
+
+body.map-page .lot-add-activity-text strong {
+    color: #1f3b26;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+body.map-page .lot-add-activity-text span {
+    margin-top: 2px;
+    color: #6a7c6d;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+body.map-page .lot-add-activity-arrow {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    flex: 0 0 auto;
+    border-radius: 8px;
+    background: #e2f0e4;
+    color: #2e7d32;
+    font-size: 18px;
+    transition: transform .2s cubic-bezier(.22, 1, .36, 1), background .18s ease;
+}
+
+body.map-page .lot-add-activity-btn:hover .lot-add-activity-arrow {
+    background: #cfe8d3;
+    transform: translateX(3px);
+}
+
+body.map-page .lot-activity-calendar {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+body.map-page .lot-calendar-card {
+    padding: 16px;
+    border: 1px solid #e2ebe0;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 4px 14px rgba(24, 43, 29, .05);
+}
+
+body.map-page .lot-calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+body.map-page .lot-calendar-title {
+    margin: 0;
+    color: #25372b;
     font-size: 16px;
+    font-weight: 700;
+    line-height: 1.25;
 }
 
-#save-new-viewpoint {
+body.map-page .lot-calendar-subtitle {
+    margin: 3px 0 0;
+    color: #718174;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+body.map-page .lot-calendar-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+body.map-page .lot-calendar-nav-btn {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid #dce7da;
+    border-radius: 50%;
+    background: #eef5ef;
+    color: #256b43;
+    cursor: pointer;
+    transition: background .16s ease, border-color .16s ease;
+}
+
+body.map-page .lot-calendar-nav-btn:hover {
+    border-color: #c2dac4;
+    background: #dfeee1;
+}
+
+body.map-page .lot-calendar-nav-btn .material-icons {
+    font-size: 20px;
+}
+
+body.map-page .lot-calendar-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+body.map-page .lot-calendar-weekdays span {
+    text-align: center;
+    color: #718174;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+body.map-page .lot-calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+}
+
+body.map-page .lot-calendar-spacer {
+    height: 38px;
+}
+
+body.map-page .lot-calendar-day {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 38px;
+    padding: 0;
+    border: 1px solid #e5ece3;
+    border-radius: 10px;
+    background: #f9fbf8;
+    color: #2f4133;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .16s ease, border-color .16s ease, transform .14s ease;
+}
+
+body.map-page .lot-calendar-day:hover {
+    border-color: #bfd8c2;
+    background: #eef6ef;
+}
+
+body.map-page .lot-calendar-day.has-activity {
+    border-color: #82c48e;
+    background: #dff2e2;
+    color: #0e5c17;
+    font-weight: 700;
+}
+
+body.map-page .lot-calendar-day.has-activity:hover {
+    background: #cfead4;
+}
+
+body.map-page .lot-calendar-day.is-today {
+    border: 2px solid #2e7d32;
+    font-weight: 700;
+}
+
+body.map-page .lot-calendar-day.is-selected {
+    outline: 2px solid #0e5c17;
+    outline-offset: 1px;
+}
+
+body.map-page .lot-calendar-legend {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #edf2ec;
+}
+
+body.map-page .lot-calendar-legend-item {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-
-    padding: 6px 10px;
-
-    font-size: 12px;
-    line-height: 1;
+    gap: 6px;
+    color: #5b6c5e;
+    font-size: 11px;
+    font-weight: 600;
 }
 
-#save-new-viewpoint .material-icons {
-    font-size: 16px;
+body.map-page .lot-calendar-legend-swatch {
+    width: 13px;
+    height: 13px;
+    border-radius: 4px;
+}
+
+body.map-page .lot-calendar-legend-swatch.is-empty {
+    border: 1px solid #cfd9cd;
+    background: transparent;
+}
+
+body.map-page .lot-calendar-legend-swatch.is-filled {
+    border: 1px solid #59ad69;
+    background: #c7ebd0;
+}
+
+body.map-page .lot-calendar-grid.is-animating-next,
+body.map-page .lot-calendar-subtitle.is-animating-next {
+    animation: lotCalendarSlideNext .22s cubic-bezier(.22, 1, .36, 1);
+}
+
+body.map-page .lot-calendar-grid.is-animating-prev,
+body.map-page .lot-calendar-subtitle.is-animating-prev {
+    animation: lotCalendarSlidePrev .22s cubic-bezier(.22, 1, .36, 1);
+}
+
+body.map-page .lot-calendar-day-events.is-animating {
+    animation: lotTabFadeIn .2s cubic-bezier(.22, 1, .36, 1);
+}
+
+@keyframes lotCalendarSlideNext {
+    from {
+        opacity: 0;
+        transform: translateX(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes lotCalendarSlidePrev {
+    from {
+        opacity: 0;
+        transform: translateX(-12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lot-panel-tab::after,
+    .lot-tab-content.active,
+    body.map-page .lot-calendar-grid.is-animating-next,
+    body.map-page .lot-calendar-subtitle.is-animating-next,
+    body.map-page .lot-calendar-grid.is-animating-prev,
+    body.map-page .lot-calendar-subtitle.is-animating-prev,
+    body.map-page .lot-calendar-day-events.is-animating {
+        animation: none;
+        transition: none;
+    }
+}
+
+body.map-page .lot-calendar-day-events {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+body.map-page .lot-calendar-day-heading {
+    color: #344a38;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .02em;
+}
+
+body.map-page .lot-calendar-empty {
+    padding: 12px 14px;
+    border: 1px dashed #d7e2d5;
+    border-radius: 12px;
+    color: #718174;
+    font-size: 12px;
+}
+
+body.map-page .lot-calendar-event {
+    display: block;
+    padding: 11px 13px;
+    border: 1px solid #dce8da;
+    border-left: 3px solid #2e7d32;
+    border-radius: 12px;
+    background: #ffffff;
+    text-decoration: none;
+    transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+
+body.map-page .lot-calendar-event:hover {
+    border-color: #b8d5bb;
+    box-shadow: 0 5px 14px rgba(40, 73, 42, .08);
+    transform: translateY(-1px);
+}
+
+body.map-page .lot-calendar-event-title {
+    color: #25372b;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+body.map-page .lot-calendar-event-meta {
+    margin-top: 3px;
+    color: #657668;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+body.map-page .lot-calendar-event-description {
+    margin-top: 6px;
+    color: #4b5c4e;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+html.dark-mode body.map-page .lot-calendar-card {
+    border-color: #3b4a3d;
+    background: #263129;
+}
+
+html.dark-mode body.map-page .lot-add-activity-btn {
+    border-color: #3c5340;
+    background: linear-gradient(135deg, #293c2e 0%, #232d25 100%);
+    color: #e4ece4;
+}
+
+html.dark-mode body.map-page .lot-add-activity-btn:hover {
+    border-color: #55a668;
+    background: linear-gradient(135deg, #2e4534 0%, #263229 100%);
+}
+
+html.dark-mode body.map-page .lot-add-activity-text strong {
+    color: #e4ece4;
+}
+
+html.dark-mode body.map-page .lot-add-activity-text span {
+    color: #a4b3a5;
+}
+
+html.dark-mode body.map-page .lot-add-activity-arrow {
+    background: #314735;
+    color: #9bd3a6;
+}
+
+html.dark-mode body.map-page .lot-add-activity-btn:hover .lot-add-activity-arrow {
+    background: #3b5540;
+}
+
+html.dark-mode body.map-page .lot-calendar-title {
+    color: #e4ece4;
+}
+
+html.dark-mode body.map-page .lot-calendar-subtitle,
+html.dark-mode body.map-page .lot-calendar-weekdays span,
+html.dark-mode body.map-page .lot-calendar-legend-item,
+html.dark-mode body.map-page .lot-calendar-empty {
+    color: #a4b3a5;
+}
+
+html.dark-mode body.map-page .lot-calendar-nav-btn {
+    border-color: #3d5241;
+    background: #304134;
+    color: #9bd3a6;
+}
+
+html.dark-mode body.map-page .lot-calendar-nav-btn:hover {
+    background: #3b5040;
+}
+
+html.dark-mode body.map-page .lot-calendar-day {
+    border-color: #3b4a3d;
+    background: #212b23;
+    color: #e0e9e0;
+}
+
+html.dark-mode body.map-page .lot-calendar-day:hover {
+    border-color: #4f6953;
+    background: #2d3c30;
+}
+
+html.dark-mode body.map-page .lot-calendar-day.has-activity {
+    border-color: #55a668;
+    background: #284b31;
+    color: #d5f3db;
+}
+
+html.dark-mode body.map-page .lot-calendar-day.is-today {
+    border-color: #6cc97e;
+}
+
+html.dark-mode body.map-page .lot-calendar-day.is-selected {
+    outline-color: #9bd3a6;
+}
+
+html.dark-mode body.map-page .lot-calendar-legend {
+    border-color: #3b4a3d;
+}
+
+html.dark-mode body.map-page .lot-calendar-legend-swatch.is-empty {
+    border-color: #4c5f4e;
+    background: transparent;
+}
+
+html.dark-mode body.map-page .lot-calendar-legend-swatch.is-filled {
+    border-color: #55a668;
+    background: #284b31;
+}
+
+html.dark-mode body.map-page .lot-calendar-day-heading {
+    color: #d8e8d8;
+}
+
+html.dark-mode body.map-page .lot-calendar-empty {
+    border-color: #3b4a3d;
+}
+
+html.dark-mode body.map-page .lot-calendar-event {
+    border-color: #3b4a3d;
+    border-left-color: #6cc97e;
+    background: #263129;
+}
+
+html.dark-mode body.map-page .lot-calendar-event-title {
+    color: #e4ece4;
+}
+
+html.dark-mode body.map-page .lot-calendar-event-meta {
+    color: #a4b3a5;
+}
+
+html.dark-mode body.map-page .lot-calendar-event-description {
+    color: #c7d4c8;
 }

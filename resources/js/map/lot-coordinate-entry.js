@@ -264,7 +264,9 @@ export const setupLotCoordinateEntry = ({
                 L.polygon(
                     coordinates,
                     {
-                        weight: 2,
+                        color: '#4d96d1',
+                        fillColor: '#4d96d1',
+                        weight: 2.5,
                         fillOpacity: 0.15
                     }
                 );

@@ -15,7 +15,7 @@ export const createSnapIndicator = map => {
                 radius: 6,
                 color: '#ffffff',
                 weight: 2,
-                fillColor: '#0E5C17',
+                fillColor: '#4d96d1',
                 fillOpacity: 1,
                 interactive: false,
             }).addTo(map);

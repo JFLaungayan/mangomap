@@ -19,6 +19,8 @@ export const createCoordinatePreview = drawnItems => {
                 radius: 6,
                 weight: 2,
                 fillOpacity: 1,
+                color: '#ffffff',
+                fillColor: '#4d96d1',
             });
             drawnItems.addLayer(marker);
             markers.push(marker);
@@ -27,7 +29,9 @@ export const createCoordinatePreview = drawnItems => {
         if (coordinates.length < 2) return;
 
         polygon = L.polygon(coordinates, {
-            weight: 2,
+            color: '#4d96d1',
+            fillColor: '#4d96d1',
+            weight: 2.5,
             fillOpacity: 0.15,
         });
         drawnItems.addLayer(polygon);

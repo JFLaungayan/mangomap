@@ -54,16 +54,66 @@
         <button
             type="button"
             id="create-lot-button"
-            class="btn btn-success"
+            class="button-82-pushable"
         >
+            <span class="button-82-shadow" aria-hidden="true"></span>
+            <span class="button-82-edge" aria-hidden="true"></span>
+            <span class="button-82-front">
+                <span class="material-icons align-middle">
+                    add
+                </span>
 
-            <span class="material-icons align-middle">
-                add
+                Create Lot
             </span>
-
-            Create Lot
-
         </button>
+
+        <div class="map-display-control">
+            <button
+                type="button"
+                id="map-display-toggle"
+                class="button-82-pushable map-display-toggle"
+                aria-expanded="false"
+                aria-controls="map-display-menu"
+            >
+                <span class="button-82-shadow" aria-hidden="true"></span>
+                <span class="button-82-edge" aria-hidden="true"></span>
+                <span class="button-82-front">
+                    <span class="material-icons" aria-hidden="true">layers</span>
+                    Layer
+                    <span class="material-icons map-display-chevron" aria-hidden="true">expand_more</span>
+                </span>
+            </button>
+
+            <div id="map-display-menu" class="map-display-menu" hidden>
+                <fieldset class="map-display-section">
+                    <legend>Map style</legend>
+                    <label class="map-display-option">
+                        <input type="radio" name="map-style" value="satellite" checked>
+                        <span class="map-display-option-icon material-icons" aria-hidden="true">satellite_alt</span>
+                        <span>Satellite</span>
+                    </label>
+                    <label class="map-display-option">
+                        <input type="radio" name="map-style" value="street">
+                        <span class="map-display-option-icon material-icons" aria-hidden="true">map</span>
+                        <span>Street map</span>
+                    </label>
+                </fieldset>
+
+                <fieldset class="map-display-section">
+                    <legend>Lot layers</legend>
+                    <label class="map-display-option">
+                        <input type="checkbox" id="toggle-lot-pins" checked>
+                        <span class="map-display-option-icon material-icons" aria-hidden="true">location_on</span>
+                        <span>Lot pins</span>
+                    </label>
+                    <label class="map-display-option">
+                        <input type="checkbox" id="toggle-lot-boundaries" checked>
+                        <span class="map-display-option-icon material-icons" aria-hidden="true">pentagon</span>
+                        <span>Boundaries</span>
+                    </label>
+                </fieldset>
+            </div>
+        </div>
 
     </div>
 
@@ -133,45 +183,6 @@
     </div>
 
 </div>
-{{-- ========================= --}}
-{{-- 360 VIEWPOINT MODAL --}}
-{{-- ========================= --}}
-
-<div
-    id="viewpoint-panorama-modal"
-    class="viewpoint-panorama-modal"
-    style="display: none;"
->
-
-    <div class="viewpoint-panorama-container">
-
-        <div class="viewpoint-panorama-header">
-
-            <div class="fw-semibold">
-                360 Viewpoint
-            </div>
-
-            <button
-                type="button"
-                id="close-viewpoint-panorama"
-                class="btn btn-sm btn-light"
-                aria-label="Close"
-            >
-                <span class="material-icons">
-                    close
-                </span>
-            </button>
-
-        </div>
-
-        <div
-            id="viewpoint-panorama"
-            class="viewpoint-panorama"
-        ></div>
-
-    </div>
-
-</div>
     {{-- ========================= --}}
     {{-- ZOOM --}}
     {{-- ========================= --}}
@@ -207,8 +218,6 @@
 
     @include('map.partials.lot-coordinate-row')
     @include('map.partials.lot-search-result')
-    @include('map.partials.lot-upcoming-activity')
-    @include('map.partials.lot-saved-viewpoint')
     @include('map.partials.delete-lot-confirmation')
 
 @push('scripts')

@@ -13,7 +13,6 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('style')
-    <script defer src="https://cdn.jsdelivr.net/npm/pannellum@2.5.7/build/pannellum.js"></script>
     <title>@yield('title', 'MangoMap')</title>
 </head>
 <body class="@yield('bodyClass')" data-session-status-url="{{ route('account.session-status') }}">

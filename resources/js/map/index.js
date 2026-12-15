@@ -2,9 +2,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet-draw';
 import 'leaflet-draw/dist/leaflet.draw.css';
-import { setupPanorama } from './panorama.js';
 import { createLotGeometry } from './lot-geometry.js';
-import { setupViewpoints } from './viewpoints.js';
 import { setupLotDisplay } from './lot-display.js';
 import { setupLotEditing } from './lot-editing.js';
 import { setupLotCreation } from './lot-creation.js';
@@ -12,6 +10,7 @@ import { setupLotCoordinateEntry } from './lot-coordinate-entry.js';
 import { setupLotSearch } from './lot-search.js';
 import { createLotSelector } from './lot-selection.js';
 import { openRequestedMapAction } from './map-actions.js';
+import { setupMapDisplayControls } from './map-display-controls.js';
 
 const mapElement = document.getElementById('map');
 
@@ -50,15 +49,24 @@ if (mapElement) {
     }
 
     // =========================
-    // MAPBOX SATELLITE
+    // MAP BASE LAYERS
     // =========================
 
-    L.tileLayer(
+    const satelliteLayer = L.tileLayer(
         `https://api.mapbox.com/styles/v1/mapbox/satellite-v9/tiles/{z}/{x}/{y}?access_token=${import.meta.env.VITE_MAPBOX_TOKEN}`,
         {
-            maxZoom: 20
+            maxZoom: 20,
+            attribution: '&copy; Mapbox &copy; OpenStreetMap'
         }
     ).addTo(map);
+    const streetLayer = L.tileLayer(
+        'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+        {
+            maxNativeZoom: 19,
+            maxZoom: 20,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }
+    );
 
     // =========================
     // MAP RESIZE
@@ -85,8 +93,11 @@ if (mapElement) {
     const drawnItems = new L.FeatureGroup();
     map.addLayer(drawnItems);
 
-    const existingLotItems = new L.FeatureGroup();
-    map.addLayer(existingLotItems);
+    const existingLotBoundaries = new L.FeatureGroup();
+    map.addLayer(existingLotBoundaries);
+
+    const existingLotPins = new L.FeatureGroup();
+    map.addLayer(existingLotPins);
 
     const existingLots = [];
     let selectedLot = null;
@@ -172,52 +183,17 @@ const deleteLotButton =
     document.getElementById(
         'delete-lot'
     );
-    const scheduleLotActivityButton =
+const scheduleLotActivityButton =
     document.getElementById(
         'schedule-lot-activity'
     );
-const quickActivityCard = document.getElementById('quick-activity-card');
-const quickActivityForm = document.getElementById('quick-activity-form');
-const quickActivityType = document.getElementById('quick-activity-type');
-const quickActivityTitle = document.getElementById('quick-activity-title');
-const quickActivityTitlePreview = document.getElementById('quick-activity-title-preview');
-const quickActivityLotId = document.getElementById('quick-activity-lot-id');
-const quickActivityLotReturn = document.getElementById('quick-activity-lot');
-
-const closeQuickActivity = () => {
-    if (quickActivityCard) quickActivityCard.hidden = true;
-};
 
 scheduleLotActivityButton?.addEventListener('click', () => {
-    if (!selectedLot || !quickActivityCard) return;
-    quickActivityLotId.value = selectedLot.id;
-    quickActivityLotReturn.value = selectedLot.id;
-    quickActivityCard.hidden = false;
-    quickActivityType?.focus();
+    if (!selectedLot) return;
+
+    window.location.href = `/activities/create?lot=${selectedLot.id}&from=map`;
 });
 
-document.getElementById('close-quick-activity')?.addEventListener('click', closeQuickActivity);
-document.getElementById('cancel-quick-activity')?.addEventListener('click', closeQuickActivity);
-
-quickActivityType?.addEventListener('change', () => {
-    const type = quickActivityType.value;
-    quickActivityTitle.value = type || '';
-    quickActivityTitlePreview.textContent = type ? `Activity title: ${quickActivityTitle.value}` : 'Choose a task to set the activity title';
-});
-
-if (quickActivityType?.value) {
-    quickActivityTitlePreview.textContent = `Activity title: ${quickActivityTitle.value || quickActivityType.value}`;
-}
-
-quickActivityForm?.addEventListener('submit', () => {
-    const submitButton = quickActivityForm.querySelector('[type="submit"]');
-    if (submitButton) {
-        submitButton.disabled = true;
-        submitButton.innerHTML = '<span class="material-icons">hourglass_top</span> Saving...';
-    }
-});
-
-const {openViewpointPanorama} = setupPanorama();
 // =========================
 // LOT DISPLAY
 // =========================
@@ -230,6 +206,8 @@ const {
     deselectLot,
     showLotDetails,
     setLotPanelTab,
+    setLotPinsVisible,
+    setLotBoundariesVisible,
 
     elements: {
         viewLotDetailsPanel,
@@ -242,7 +220,8 @@ const {
 } = setupLotDisplay({
     map,
     existingLots,
-    existingLotItems,
+    existingLotPins,
+    existingLotBoundaries,
     
 onLotClick: lotObject => {
 
@@ -253,8 +232,15 @@ onLotClick: lotObject => {
 }
 });
 
-selectLot = createLotSelector({
+setupMapDisplayControls({
     map,
+    satelliteLayer,
+    streetLayer,
+    setLotPinsVisible,
+    setLotBoundariesVisible,
+});
+
+selectLot = createLotSelector({
     existingLots,
     getSelectedLot: () => selectedLot,
     setSelectedLot: value => { selectedLot = value; },
@@ -278,110 +264,11 @@ setupLotSearch({
 });
 
 // =========================
-// VIEWPOINTS
-// =========================
-
-const {
-    showLotViewpoints,
-    hideLotViewpoints,
-    setLotViewpointsEditing,
-    getLotViewpointCoordinates,
-    getViewpoints,
-    clearViewpoints
-} = setupViewpoints({
-    map,
-
-    getNewLotPolygon: () =>
-        newLotPolygon,
-
-    getSelectedLot: () =>
-        selectedLot,
-
-    reloadSelectedLot:
-        async lotId => {
-
-            selectedLot = null;
-
-            await loadExistingLots();
-
-            const lotObject =
-                existingLots.find(
-                    lot =>
-                        lot.id === lotId
-                );
-
-            if (!lotObject) {
-                return;
-            }
-
-await selectLot(
-    lotObject
-);
-
-setLotPanelTab(
-    'viewpoints'
-);
-
-showLotViewpoints(
-    lotObject
-);
-
-        },
-
-    openViewpointPanorama
-});
-
-// =========================
-// LOT PANEL TAB BEHAVIOR
-// =========================
-
-document
-    .querySelectorAll(
-        '.lot-panel-tab'
-    )
-    .forEach(
-        tab => {
-
-            tab.addEventListener(
-                'click',
-                () => {
-
-                    if (!selectedLot) {
-                        return;
-                    }
-
-                    const tabName =
-                        tab.dataset.lotTab;
-
-                    if (
-                        tabName ===
-                        'viewpoints'
-                    ) {
-
-                        showLotViewpoints(
-                            selectedLot
-                        );
-
-                        return;
-                    }
-
-                    hideLotViewpoints(
-                        selectedLot
-                    );
-
-                }
-            );
-
-        }
-    );
-// =========================
 // LOT EDITING
 // =========================
 
 setupLotEditing({
-    map,
     existingLots,
-    existingLotItems,
 returnToLotManagement:
     new URLSearchParams(
         window.location.search
@@ -406,9 +293,6 @@ returnToLotManagement:
 
     showExistingLotBorders,
     deselectLot,
-showLotViewpoints,
-setLotViewpointsEditing,
-getLotViewpointCoordinates,
     enableVertexSnapping,
     overlapsExistingLot,
 
@@ -470,9 +354,6 @@ const {
     },
 
     overlapsExistingLot,
-
-    getViewpoints,
-    clearViewpoints,
 
     loadExistingLots,
 

@@ -7,9 +7,6 @@ export const setupLotCreation = ({
     setNewLotPolygon,
     overlapsExistingLot,
 
-    getViewpoints,
-    clearViewpoints,
-
     loadExistingLots,
 
     elements: {
@@ -22,7 +19,6 @@ export const setupLotCreation = ({
 
     const resetLotCreation = () => {
         drawnItems.clearLayers();
-        clearViewpoints();
         setNewLotPolygon(null);
 
         if (lotDetailsPanel) {
@@ -154,36 +150,6 @@ export const setupLotCreation = ({
                 }
             );
 
-            getViewpoints().forEach(
-                (
-                    viewpoint,
-                    index
-                ) => {
-
-                    formData.append(
-                        `viewpoints[${index}][lat]`,
-                        viewpoint.lat
-                    );
-
-                    formData.append(
-                        `viewpoints[${index}][lng]`,
-                        viewpoint.lng
-                    );
-
-                    if (
-                        viewpoint.image
-                    ) {
-
-                        formData.append(
-                            `viewpoints[${index}][image]`,
-                            viewpoint.image
-                        );
-
-                    }
-
-                }
-            );
-
             const response = await createLot(formData);
 
             const contentType =
@@ -264,8 +230,6 @@ export const setupLotCreation = ({
             setNewLotPolygon(
                 null
             );
-
-            clearViewpoints();
 
             if (lotDetailsPanel) {
 
