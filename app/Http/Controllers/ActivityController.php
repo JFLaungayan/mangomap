@@ -4,13 +4,26 @@ namespace App\Http\Controllers;
 
 use App\Models\Activity;
 use App\Models\Lot;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class ActivityController extends Controller
 {
+
+public function calendar(Request $request)
+{
+    return redirect()->route('activities.index', $request->query());
+}
+
 public function index(Request $request)
 {
+    $request->validate([
+        'month' => ['nullable', 'date_format:Y-m'],
+    ]);
+
     $status =
         $request->query(
             'status',
@@ -25,6 +38,7 @@ public function index(Request $request)
         'Scheduled',
         'Completed',
         'Cancelled',
+        'All',
     ];
 
     if (
@@ -62,14 +76,15 @@ public function index(Request $request)
         );
 
 
-    $activities =
+    $activityQuery =
         Activity::with([
             'lot',
             'creator',
+            'assignee',
         ])
-            ->where(
-                'status',
-                $status
+            ->when(
+                $status !== 'All',
+                fn ($query) => $query->where('status', $status)
             )
 
             // Search
@@ -197,11 +212,31 @@ public function index(Request $request)
 
     }
 )
-            ->orderBy(
-                'scheduled_date'
-            )
-            ->paginate(10)
-            ->withQueryString();
+            ;
+
+    $activities = (clone $activityQuery)
+        ->orderBy('scheduled_date')
+        ->orderBy('start_time')
+        ->paginate(10)
+        ->withQueryString();
+
+    $monthStart = Carbon::parse(($request->query('month', today()->format('Y-m')).'-01'))
+        ->startOfMonth();
+    $monthEnd = $monthStart->copy()->endOfMonth();
+    $calendarStart = $monthStart->copy()->startOfWeek(Carbon::MONDAY);
+    $calendarEnd = $monthEnd->copy()->endOfWeek(Carbon::SUNDAY);
+    $days = collect();
+    for ($day = $calendarStart->copy(); $day->lte($calendarEnd); $day->addDay()) {
+        $days->push($day->copy());
+    }
+    $weekdays = collect(range(0, 6))
+        ->map(fn (int $offset) => $calendarStart->copy()->addDays($offset)->format('D'));
+    $activitiesByDate = (clone $activityQuery)
+        ->whereBetween('scheduled_date', [$calendarStart->toDateString(), $calendarEnd->toDateString()])
+        ->orderBy('scheduled_date')
+        ->orderBy('start_time')
+        ->get()
+        ->groupBy(fn (Activity $activity) => $activity->scheduled_date->format('Y-m-d'));
 
 
     // AJAX request:
@@ -225,6 +260,10 @@ public function index(Request $request)
             )->render(),
 
             'status' => $status,
+            'calendar' => view('activities.partials.calendar-grid', compact(
+                'activitiesByDate', 'days', 'status', 'monthStart', 'monthEnd', 'weekdays',
+                'search', 'lotId', 'activityType', 'date'
+            ))->render(),
         ]);
 
     }
@@ -242,20 +281,12 @@ public function index(Request $request)
             )
             ->get();
 
-
     // Data needed for the Activity Type dropdown
-    $activityTypes =
-        Activity::query()
-            ->whereNotNull(
-                'activity_type'
-            )
-            ->distinct()
-            ->orderBy(
-                'activity_type'
-            )
-            ->pluck(
-                'activity_type'
-            );
+    $activityTypes = collect(config('activities.type_groups'))
+        ->flatten()
+        ->unique()
+        ->sort()
+        ->values();
 
 
     return view(
@@ -265,7 +296,16 @@ public function index(Request $request)
             'status',
             'search',
             'lots',
-            'activityTypes'
+            'activityTypes',
+            'lotId',
+            'activityType',
+            'date',
+            'dateFilter',
+            'activitiesByDate',
+            'days',
+            'monthStart',
+            'monthEnd',
+            'weekdays',
         )
     );
 }
@@ -275,6 +315,7 @@ public function show(Activity $activity)
     $activity->load([
         'lot',
         'creator',
+        'assignee',
     ]);
 
     return view(
@@ -286,10 +327,12 @@ public function show(Activity $activity)
 public function edit(Activity $activity)
 {
     $activity->load('lot');
+    $staff = $this->activeStaff();
+    $activityTypeGroups = config('activities.type_groups');
 
     return view(
         'activities.edit',
-        compact('activity')
+        compact('activity', 'staff', 'activityTypeGroups')
     );
 }
 
@@ -313,11 +356,16 @@ public function create(Request $request)
             ->orderBy('lot_tag')
             ->get();
 
+    $staff = $this->activeStaff();
+    $activityTypeGroups = config('activities.type_groups');
+
     return view(
         'activities.create',
         compact(
             'selectedLot',
-            'lots'
+            'lots',
+            'staff',
+            'activityTypeGroups',
         )
     );
 }
@@ -351,21 +399,56 @@ public function store(Request $request)
             'scheduled_date' => [
                 'required',
                 'date',
+                'after_or_equal:today',
+            ],
+
+            'start_time' => [
+                'required',
+                'date_format:H:i',
+            ],
+
+            'end_time' => [
+                'required',
+                'date_format:H:i',
+                'after:start_time',
+            ],
+
+            'assigned_to' => [
+                'required',
+                Rule::exists('users', 'id')
+                    ->where(fn ($query) => $query
+                        ->where('role', 'Staff')
+                        ->where('status', 'Active')),
             ],
         ]);
 
-    Activity::create([
-        ...$validated,
+    $created = DB::transaction(function () use ($validated) {
+        User::query()
+            ->whereKey($validated['assigned_to'])
+            ->lockForUpdate()
+            ->firstOrFail();
 
-        'status' =>
-            'Scheduled',
+        if ($this->hasScheduleConflict($validated)) {
+            return false;
+        }
 
-        'remarks' =>
-            null,
+        Activity::create([
+            ...$validated,
+            'status' => 'Scheduled',
+            'remarks' => null,
+            'created_by' => auth()->id(),
+        ]);
 
-        'created_by' =>
-            auth()->id(),
-    ]);
+        return true;
+    });
+
+    if (!$created) {
+        return back()
+            ->withInput()
+            ->withErrors([
+                'assigned_to' => 'This staff member already has an activity scheduled during that time.',
+            ]);
+    }
 
     if (
         $request->input('from') ===
@@ -383,6 +466,7 @@ public function store(Request $request)
                         $request->input(
                             'return_lot'
                         ),
+                    'tab' => 'schedules',
                 ]
             )
             ->with(
@@ -392,9 +476,10 @@ public function store(Request $request)
     }
 
     return redirect()
-        ->route(
-            'activities.index'
-        )
+        ->route('activities.calendar', [
+            'month' => Carbon::parse($validated['scheduled_date'])->format('Y-m'),
+            'status' => 'Scheduled',
+        ])
         ->with(
             'success',
             'Activity scheduled successfully.'
@@ -433,26 +518,63 @@ public function update(
             'scheduled_date' => [
                 'required',
                 'date',
+                'after_or_equal:today',
+            ],
+
+            'start_time' => [
+                'required',
+                'date_format:H:i',
+            ],
+
+            'end_time' => [
+                'required',
+                'date_format:H:i',
+                'after:start_time',
+            ],
+
+            'assigned_to' => [
+                'required',
+                Rule::exists('users', 'id')
+                    ->where(fn ($query) => $query
+                        ->where('role', 'Staff')
+                        ->where('status', 'Active')),
             ],
         ]);
 
-    $conflict = DB::transaction(function () use ($activity, &$validated) {
+    $result = DB::transaction(function () use ($activity, &$validated) {
+        User::query()
+            ->whereKey($validated['assigned_to'])
+            ->lockForUpdate()
+            ->firstOrFail();
+
         $current = Activity::query()->lockForUpdate()->findOrFail($activity->id);
 
         if ($current->updated_at->toISOString() !== \Illuminate\Support\Carbon::parse($validated['updated_at'])->toISOString()) {
-            return true;
+            return 'conflict';
+        }
+
+        if ($current->status === 'Scheduled' && $this->hasScheduleConflict($validated, $current->id)) {
+            return 'schedule_conflict';
         }
 
         unset($validated['updated_at']);
         $current->update($validated);
 
-        return false;
+        return 'updated';
     });
 
-    if ($conflict) {
+    if ($result === 'conflict') {
         return back()
             ->withInput()
             ->withErrors(['conflict' => 'This activity was changed by someone else. Reload the page before saving.']);
+    }
+
+    if ($result === 'schedule_conflict') {
+        return back()
+            ->withInput()
+            ->withErrors([
+                'assigned_to' => 'This staff member already has an activity scheduled during that time.',
+            ]);
     }
 
 return redirect()
@@ -461,6 +583,30 @@ return redirect()
         'success',
         'Activity updated successfully.'
     );
+}
+
+private function activeStaff()
+{
+    return User::query()
+        ->where('role', 'Staff')
+        ->where('status', 'Active')
+        ->orderBy('username')
+        ->get(['id', 'username']);
+}
+
+private function hasScheduleConflict(array $schedule, ?int $exceptActivityId = null): bool
+{
+    return Activity::query()
+        ->where('assigned_to', $schedule['assigned_to'])
+        ->whereDate('scheduled_date', $schedule['scheduled_date'])
+        ->where('status', 'Scheduled')
+        ->where('start_time', '<', $schedule['end_time'])
+        ->where('end_time', '>', $schedule['start_time'])
+        ->when(
+            $exceptActivityId !== null,
+            fn ($query) => $query->whereKeyNot($exceptActivityId)
+        )
+        ->exists();
 }
 
 public function complete(Request $request, Activity $activity)

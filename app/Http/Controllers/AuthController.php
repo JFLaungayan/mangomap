@@ -83,7 +83,12 @@ class AuthController extends Controller
             'password' => 'required|min:8|confirmed|different:current_password',
         ]);
 
-        $user = Auth::user();
+        $user = $request->user();
+
+        if (! $user instanceof User) {
+            abort(401);
+        }
+
         # assigns the new password as the new password of the currently logged in user(automatically hashed)
         $user->password = $request->password;
         
