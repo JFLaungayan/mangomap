@@ -12,44 +12,6 @@ use Illuminate\Validation\Rule;
 
 class ActivityController extends Controller
 {
-private const ACTIVITY_TYPE_GROUPS = [
-    'Orchard Preparation' => [
-        'Orchard sanitation',
-        'Soil and leaf sampling',
-        'Canopy pruning',
-        'Post-harvest pruning',
-        'Fertilizer application',
-        'Irrigation management',
-    ],
-    'Flowering and Fruit Development' => [
-        'Flush monitoring',
-        'Flower induction',
-        'Flowering monitoring',
-        'Pest and disease scouting',
-        'Integrated pest management',
-        'Fruit set monitoring',
-        'Fruit bagging',
-    ],
-    'Harvest and Post-harvest' => [
-        'Harvesting',
-        'Fruit collection and handling',
-        'Latex removal and washing',
-        'Sorting and grading',
-        'Post-harvest treatment',
-        'Packaging and storage',
-    ],
-    'General Activities' => [
-        'Fertilization',
-        'Irrigation',
-        'Pruning',
-        'Pest Control',
-        'Disease Treatment',
-        'Weeding',
-        'Inspection',
-        'Maintenance',
-        'Other',
-    ],
-];
 
 public function calendar(Request $request)
 {
@@ -320,18 +282,11 @@ public function index(Request $request)
             ->get();
 
     // Data needed for the Activity Type dropdown
-    $activityTypes =
-        Activity::query()
-            ->whereNotNull(
-                'activity_type'
-            )
-            ->distinct()
-            ->orderBy(
-                'activity_type'
-            )
-            ->pluck(
-                'activity_type'
-            );
+    $activityTypes = collect(config('activities.type_groups'))
+        ->flatten()
+        ->unique()
+        ->sort()
+        ->values();
 
 
     return view(
@@ -373,7 +328,7 @@ public function edit(Activity $activity)
 {
     $activity->load('lot');
     $staff = $this->activeStaff();
-    $activityTypeGroups = self::ACTIVITY_TYPE_GROUPS;
+    $activityTypeGroups = config('activities.type_groups');
 
     return view(
         'activities.edit',
@@ -402,7 +357,7 @@ public function create(Request $request)
             ->get();
 
     $staff = $this->activeStaff();
-    $activityTypeGroups = self::ACTIVITY_TYPE_GROUPS;
+    $activityTypeGroups = config('activities.type_groups');
 
     return view(
         'activities.create',
