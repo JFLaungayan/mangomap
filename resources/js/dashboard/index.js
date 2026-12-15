@@ -198,7 +198,7 @@ if (dashboard) {
                 upcomingBody.innerHTML = `
                     <tr>
                         <td
-                            colspan="5"
+                            colspan="4"
                             class="dashboard-empty"
                         >
                             No upcoming activities
@@ -235,11 +235,9 @@ if (dashboard) {
                         </td>
 
                         <td>
-                            ${escapeHtml(activity.time)}
-                        </td>
-
-                        <td>
-                            ${escapeHtml(activity.assigned_to)}
+                            ${escapeHtml(
+                                activity.scheduled_by
+                            )}
                         </td>
 
                     </tr>

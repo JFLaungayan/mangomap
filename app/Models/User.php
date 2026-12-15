@@ -48,12 +48,4 @@ class User extends Authenticatable
             'created_by'
         );
     }
-
-    public function assignedActivities(): HasMany
-    {
-        return $this->hasMany(
-            Activity::class,
-            'assigned_to'
-        );
-    }
 }
