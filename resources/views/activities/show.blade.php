@@ -3,224 +3,91 @@
 @section('title', 'Activity Details')
 
 @section('content')
-
-<div class="container-fluid py-4">
-
-    <div
-        class="d-flex justify-content-center align-items-center"
-        style="min-height: calc(100vh - 120px);"
-    >
-
-        <div
-            class="w-100"
-            style="max-width: 720px;"
-        >
-
-            <div class="card border-0 shadow-sm rounded-4">
-
-                <div class="card-body p-4">
-
-                    <div class="row g-4">
-
-                        {{-- Title --}}
-                        <div class="col-md-6">
-
-                            <label class="form-label fw-semibold">
-                                Title
-                            </label>
-
-                            <input
-                                type="text"
-                                class="form-control"
-                                value="{{ $activity->title }}"
-                                readonly
-                            >
-
-                        </div>
-
-
-                        {{-- Status --}}
-                        <div class="col-md-6">
-
-                            <label class="form-label fw-semibold">
-                                Status
-                            </label>
-
-                            <input
-                                type="text"
-                                class="form-control"
-                                value="{{ $activity->status }}"
-                                readonly
-                            >
-
-                        </div>
-
-
-                        {{-- Category --}}
-                        <div class="col-md-6">
-
-                            <label class="form-label fw-semibold">
-                                Category
-                            </label>
-
-                            <input
-                                type="text"
-                                class="form-control"
-                                value="{{ $activity->activity_type }}"
-                                readonly
-                            >
-
-                        </div>
-
-
-                        {{-- Scheduled By --}}
-                        <div class="col-md-6">
-
-                            <label class="form-label fw-semibold">
-                                Scheduled By
-                            </label>
-
-                            <input
-                                type="text"
-                                class="form-control"
-                                value="{{ $activity->creator?->username ?? 'Unknown' }}"
-                                readonly
-                            >
-
-                        </div>
-
-
-                        {{-- Lot --}}
-                        <div class="col-md-6">
-
-                            <label class="form-label fw-semibold">
-                                Lot
-                            </label>
-
-                            <input
-                                type="text"
-                                class="form-control"
-                                value="{{ $activity->lot?->lot_tag ?? 'Deleted Lot' }}"
-                                readonly
-                            >
-
-                        </div>
-
-
-                        {{-- Scheduled Date --}}
-                        <div class="col-md-6">
-
-                            <label class="form-label fw-semibold">
-                                Scheduled Date
-                            </label>
-
-                            <input
-                                type="text"
-                                class="form-control"
-                                value="{{ $activity->scheduled_date->format('M d, Y') }}"
-                                readonly
-                            >
-
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">
-                                Time
-                            </label>
-
-                            <input
-                                type="text"
-                                class="form-control"
-                                value="{{ $activity->start_time ? substr($activity->start_time, 0, 5) . ' - ' . substr($activity->end_time, 0, 5) : 'Not specified' }}"
-                                readonly
-                            >
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">
-                                Assigned Staff
-                            </label>
-
-                            <input
-                                type="text"
-                                class="form-control"
-                                value="{{ $activity->assignee?->username ?? 'Unassigned' }}"
-                                readonly
-                            >
-                        </div>
-
-
-                        {{-- Description --}}
-                        <div class="col-12">
-
-                            <label class="form-label fw-semibold">
-                                Description
-                            </label>
-
-                            <textarea
-                                class="form-control"
-                                rows="4"
-                                readonly
-                            >{{ $activity->description ?: 'No description.' }}</textarea>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
+<div class="activity-details-page">
+    <header class="activity-details-heading">
+        <div class="activity-details-heading-copy">
+            <div class="activity-details-icon" aria-hidden="true">
+                <span class="material-icons">event_note</span>
             </div>
-
-
-            {{-- Actions --}}
-            <div class="d-flex justify-content-end gap-2 mt-3">
-
-                @if (request('from') === 'map')
-
-                    <a
-                        href="{{ route('map.index', [
-                            'action' => 'view',
-                            'lot' => $activity->lot_id,
-                        ]) }}"
-                        class="btn btn-sm btn-secondary text-white"
-                    >
-                        Back
-                    </a>
-
-                @else
-
-                    <a
-                        href="{{ route('activities.index') }}"
-                        class="btn btn-sm btn-secondary text-white"
-                    >
-                        Back
-                    </a>
-
-                @endif
-
-
-                <form
-                    method="POST"
-                    action="{{ route('activities.destroy', $activity) }}"
-                >
-                    @csrf
-                    @method('DELETE')
-
-                    <button
-                        type="submit"
-                        class="btn btn-sm btn-danger text-white"
-                    >
-                        Delete
-                    </button>
-
-                </form>
-
+            <div>
+                <p class="activity-details-eyebrow">Activity management</p>
+                <h1>{{ $activity->title }}</h1>
+                <p class="activity-details-subtitle">Review the schedule, location, and team for this activity.</p>
             </div>
-
         </div>
 
-    </div>
+        @php
+            $statusClass = match (strtolower($activity->status)) {
+                'completed' => 'is-completed',
+                'cancelled' => 'is-cancelled',
+                default => 'is-scheduled',
+            };
+        @endphp
+        <span class="activity-details-status {{ $statusClass }}">
+            <span class="activity-details-status-dot" aria-hidden="true"></span>
+            {{ $activity->status }}
+        </span>
+    </header>
 
+    <section class="activity-details-card" aria-labelledby="activity-overview-heading">
+        <div class="activity-details-card-heading">
+            <div>
+                <h2 id="activity-overview-heading">Activity overview</h2>
+                <p>Key information about this scheduled work.</p>
+            </div>
+            <span class="activity-details-category">
+                <span class="material-icons" aria-hidden="true">yard</span>
+                {{ $activity->activity_type }}
+            </span>
+        </div>
+
+        <dl class="activity-details-grid">
+            <div class="activity-details-item">
+                <dt><span class="material-icons" aria-hidden="true">calendar_month</span>Scheduled date</dt>
+                <dd>{{ $activity->scheduled_date->format('M d, Y') }}</dd>
+            </div>
+            <div class="activity-details-item">
+                <dt><span class="material-icons" aria-hidden="true">schedule</span>Time</dt>
+                <dd>{{ $activity->start_time ? substr($activity->start_time, 0, 5) . ' - ' . substr($activity->end_time, 0, 5) : 'Not specified' }}</dd>
+            </div>
+            <div class="activity-details-item">
+                <dt><span class="material-icons" aria-hidden="true">map</span>Lot</dt>
+                <dd>{{ $activity->lot?->lot_tag ?? 'Deleted Lot' }}</dd>
+            </div>
+            <div class="activity-details-item">
+                <dt><span class="material-icons" aria-hidden="true">person</span>Assigned staff</dt>
+                <dd>{{ $activity->assignee?->username ?? 'Unassigned' }}</dd>
+            </div>
+            <div class="activity-details-item">
+                <dt><span class="material-icons" aria-hidden="true">account_circle</span>Scheduled by</dt>
+                <dd>{{ $activity->creator?->username ?? 'Unknown' }}</dd>
+            </div>
+        </dl>
+
+        <div class="activity-details-description">
+            <h3><span class="material-icons" aria-hidden="true">notes</span>Description</h3>
+            <p>{{ $activity->description ?: 'No description has been added.' }}</p>
+        </div>
+    </section>
+
+    <footer class="activity-details-actions">
+        @if (request('from') === 'map')
+            <a href="{{ route('map.index', ['action' => 'view', 'lot' => $activity->lot_id]) }}" class="btn btn-outline-secondary">
+                <span class="material-icons" aria-hidden="true">arrow_back</span>Back to map
+            </a>
+        @else
+            <a href="{{ route('activities.index') }}" class="btn btn-outline-secondary">
+                <span class="material-icons" aria-hidden="true">arrow_back</span>Back to activities
+            </a>
+        @endif
+
+        <form method="POST" action="{{ route('activities.destroy', $activity) }}">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="btn btn-danger">
+                <span class="material-icons" aria-hidden="true">delete</span>Delete activity
+            </button>
+        </form>
+    </footer>
 </div>
-
 @endsection
