@@ -12,18 +12,6 @@ export const openRequestedMapAction = async ({
     const action = params.get('action');
     const requestedLotId = Number(params.get('lot'));
 
-    if (document.getElementById('quick-activity-card')?.querySelector('.quick-activity-errors')) {
-        const lotId = Number(document.getElementById('quick-activity-lot-id')?.value);
-        const lotObject = existingLots.find(lot => lot.id === lotId);
-        if (lotObject) {
-            await selectLot(lotObject);
-            setLotPanelTab?.('schedules');
-            const card = document.getElementById('quick-activity-card');
-            if (card) card.hidden = false;
-            return;
-        }
-    }
-
     if (action === 'schedule-activity') {
         const lotObject = existingLots.find(lot => lot.id === requestedLotId);
         if (!lotObject) return;

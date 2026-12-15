@@ -21,10 +21,6 @@ export const createLotSelector = ({
             selectedLot.polygon.editing.disable();
         }
 
-        selectedLot.viewpointMarkers.forEach(marker => {
-            if (map.hasLayer(marker)) map.removeLayer(marker);
-        });
-        selectedLot.viewpointMarkers = [];
         setEditingExistingLot(false);
 
         await loadExistingLots();

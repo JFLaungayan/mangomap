@@ -1,13 +1,42 @@
     import { fetchMapLots } from '../lots/api.js';
     import { createLotPolygon, createLotMarker } from './lot-layer.js';
-    import { renderUpcomingActivities } from './upcoming-activities-view.js';
+    import { setupLotActivityCalendar } from './lot-activity-calendar.js';
 
     export const setupLotDisplay = ({
         map,
         existingLots,
-        existingLotItems,
+        existingLotPins,
+        existingLotBoundaries,
         onLotClick
     }) => {
+        let lotPinsVisible = true;
+        let lotBoundariesVisible = true;
+        let selectedLotId = null;
+
+        const renderLotLayers = () => {
+            existingLots.forEach(lot => {
+                const isSelected = lot.id === selectedLotId;
+                lot.polygon.setStyle({
+                    color: '#4d96d1',
+                    fillColor: '#4d96d1',
+                    weight: isSelected ? 3 : 2.5,
+                    opacity: lotBoundariesVisible ? 1 : 0,
+                    fillOpacity: lotBoundariesVisible ? (isSelected ? 0.22 : 0.11) : 0,
+                });
+            });
+
+            if (lotPinsVisible && !map.hasLayer(existingLotPins)) {
+                map.addLayer(existingLotPins);
+            } else if (!lotPinsVisible && map.hasLayer(existingLotPins)) {
+                map.removeLayer(existingLotPins);
+            }
+
+            if (lotBoundariesVisible && !map.hasLayer(existingLotBoundaries)) {
+                map.addLayer(existingLotBoundaries);
+            } else if (!lotBoundariesVisible && map.hasLayer(existingLotBoundaries)) {
+                map.removeLayer(existingLotBoundaries);
+            }
+        };
 
         // =========================
         // LOT DETAILS ELEMENTS
@@ -42,10 +71,11 @@
             document.getElementById(
                 'view-lot-status'
             );
-        const lotUpcomingActivities =
+        const lotActivityCalendar =
         document.getElementById(
-            'lot-upcoming-activities'
+            'lot-activity-calendar'
         );
+        const { renderLot: renderLotActivityCalendar } = setupLotActivityCalendar(lotActivityCalendar);
 
         const lotPanelTabs =
             document.querySelectorAll(
@@ -107,63 +137,13 @@
         // SHOW EXISTING LOT BORDERS
         // =========================
 
-        const showExistingLotBorders = () => {
-
-            existingLots.forEach(
-                lot => {
-
-                    lot.polygon.setStyle({
-                        opacity: 1,
-                        fillOpacity: 0.08
-                    });
-
-                    if (
-                        existingLotItems.hasLayer(
-                            lot.marker
-                        )
-                    ) {
-
-                        existingLotItems.removeLayer(
-                            lot.marker
-                        );
-
-                    }
-
-                }
-            );
-
-        };
+        const showExistingLotBorders = renderLotLayers;
 
         // =========================
         // HIDE EXISTING LOT BORDERS
         // =========================
 
-        const hideExistingLotBorders = () => {
-
-            existingLots.forEach(
-                lot => {
-
-                    lot.polygon.setStyle({
-                        opacity: 0,
-                        fillOpacity: 0
-                    });
-
-                    if (
-                        !existingLotItems.hasLayer(
-                            lot.marker
-                        )
-                    ) {
-
-                        existingLotItems.addLayer(
-                            lot.marker
-                        );
-
-                    }
-
-                }
-            );
-
-        };
+        const hideExistingLotBorders = renderLotLayers;
 
         // =========================
         // LOAD EXISTING LOTS
@@ -175,8 +155,8 @@
 
                 const lots = await fetchMapLots();
 
-                existingLotItems
-                    .clearLayers();
+                existingLotPins.clearLayers();
+                existingLotBoundaries.clearLayers();
 
                 existingLots.length = 0;
 
@@ -194,11 +174,11 @@
                                 polygon
                             );
 
-                        existingLotItems.addLayer(
+                        existingLotBoundaries.addLayer(
                             polygon
                         );
 
-                        existingLotItems.addLayer(
+                        existingLotPins.addLayer(
                             marker
                         );
 
@@ -218,8 +198,6 @@
                             marker:
                                 marker,
 
-                            viewpointMarkers:
-                                []
                         };
 
                         existingLots.push(
@@ -237,17 +215,26 @@
                             }
                         );
 
+                        polygon.on(
+                            'click',
+                            () => {
+                                onLotClick(lotObject);
+                            }
+                        );
+
                     }
                 );
 
+                renderLotLayers();
+
                 if (
-                    existingLotItems
+                    existingLotBoundaries
                         .getLayers()
                         .length > 0
                 ) {
 
                     const bounds =
-                        existingLotItems
+                        existingLotBoundaries
                             .getBounds();
 
                     map.fitBounds(
@@ -278,74 +265,28 @@
         // DESELECT LOT
         // =========================
 
-        const deselectLot = (
-            lotObject
-        ) => {
-
-            hideExistingLotBorders();
-
-            lotObject
-                .viewpointMarkers
-                .forEach(
-                    marker => {
-
-                        if (
-                            map.hasLayer(
-                                marker
-                            )
-                        ) {
-
-                            map.removeLayer(
-                                marker
-                            );
-
-                        }
-
-                    }
-                );
-
-            lotObject.viewpointMarkers = [];
-
+        const deselectLot = () => {
+            selectedLotId = null;
+            renderLotLayers();
         };
 
         // =========================
     // SHOW SELECTED LOT
     // =========================
 
-    const showSelectedLot = (
-        selectedLot
-    ) => {
+    const showSelectedLot = selectedLot => {
+        selectedLotId = selectedLot.id;
+        renderLotLayers();
+    };
 
-        existingLots.forEach(
-            lot => {
+    const setLotPinsVisible = visible => {
+        lotPinsVisible = visible;
+        renderLotLayers();
+    };
 
-                lot.polygon.setStyle({
-                    opacity:
-                        lot === selectedLot
-                            ? 1
-                            : 0,
-
-                    fillOpacity:
-                        lot === selectedLot
-                            ? 0.08
-                            : 0
-                });
-
-                if (
-                    existingLotItems.hasLayer(
-                        lot.marker
-                    )
-                ) {
-
-                    existingLotItems.removeLayer(
-                        lot.marker
-                    );
-
-                }
-
-            }
-        );
-
+    const setLotBoundariesVisible = visible => {
+        lotBoundariesVisible = visible;
+        renderLotLayers();
     };
 
         // =========================
@@ -384,7 +325,7 @@ viewLotStatus.classList.toggle(
     'is-inactive',
     lot.status === 'Inactive'
 );
-    renderUpcomingActivities(lotUpcomingActivities, lot);
+    renderLotActivityCalendar(lot);
 
 setLotPanelTab(
     'details'
@@ -402,6 +343,8 @@ return {
     deselectLot,
     showLotDetails,
     setLotPanelTab,
+    setLotPinsVisible,
+    setLotBoundariesVisible,
 
     elements: {
         viewLotDetailsPanel,

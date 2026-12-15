@@ -141,16 +141,20 @@
             {{-- Create Lot --}}
             <a
                 href="{{ url('/map') }}?action=create"
-                class="btn btn-success px-3"
+                class="button-82-pushable lots-create-button text-decoration-none"
             >
-                <span
-                    class="material-icons align-middle me-1"
-                    style="font-size: 18px;"
-                >
-                    add_location_alt
-                </span>
+                <span class="button-82-shadow" aria-hidden="true"></span>
+                <span class="button-82-edge" aria-hidden="true"></span>
+                <span class="button-82-front">
+                    <span
+                        class="material-icons align-middle"
+                        style="font-size: 18px;"
+                    >
+                        add_location_alt
+                    </span>
 
-                Create Lot
+                    Create Lot
+                </span>
             </a>
 
         </div>

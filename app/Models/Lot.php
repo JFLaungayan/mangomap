@@ -21,11 +21,6 @@ class Lot extends Model
         'coordinates' => 'array',
     ];
 
-    public function viewpoints()
-    {
-        return $this->hasMany(LotViewpoint::class);
-    }
-
     public function activities(): HasMany
     {
         return $this->hasMany(Activity::class);

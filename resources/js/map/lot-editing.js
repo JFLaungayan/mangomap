@@ -4,9 +4,7 @@ import {
 import { updateLot, deleteLot } from '../lots/api.js';
 
 export const setupLotEditing = ({
-    map,
     existingLots,
-    existingLotItems,
     returnToLotManagement,
     getSelectedLot,
     setSelectedLot,
@@ -19,10 +17,6 @@ export const setupLotEditing = ({
 
     showExistingLotBorders,
     deselectLot,
-showLotViewpoints,
-setLotViewpointsEditing,
-getLotViewpointCoordinates,
-
     enableVertexSnapping,
     overlapsExistingLot,
 
@@ -79,27 +73,6 @@ const saveLotEditButton =
         'save-lot-edit'
     );
 
-    // =========================
-    // REMOVE VIEWPOINT MARKERS
-    // =========================
-
-    const removeViewpointMarkers = (
-        lotObject
-    ) => {
-
-        lotObject.viewpointMarkers.forEach(
-            marker => {
-
-                if (map.hasLayer(marker)) {
-                    map.removeLayer(marker);
-                }
-
-            }
-        );
-
-        lotObject.viewpointMarkers = [];
-
-    };
 // =========================
 // CANCEL LOT EDIT
 // =========================
@@ -128,10 +101,6 @@ const cancelLotEdit = async () => {
             .editing
             .disable();
     }
-
-    removeViewpointMarkers(
-        selectedLot
-    );
 
     setEditingExistingLot(
         false
@@ -222,6 +191,15 @@ cancelLotEditButton?.addEventListener(
     // EDIT / SAVE LOT
     // =========================
 
+const syncEditDescriptionHeight = () => {
+    if (!editLotDescription) return;
+    editLotDescription.style.height = 'auto';
+    const nextHeight = Math.min(Math.max(editLotDescription.scrollHeight, 84), 220);
+    editLotDescription.style.height = `${nextHeight}px`;
+};
+
+editLotDescription?.addEventListener('input', syncEditDescriptionHeight);
+
 editLotDetailsButton?.addEventListener(
     'click',
     () => {
@@ -258,27 +236,12 @@ editLotDetailsButton?.addEventListener(
         showExistingLotBorders();
 
         selectedLot.polygon.setStyle({
+            color: '#4d96d1',
+            fillColor: '#4d96d1',
+            weight: 3,
             opacity: 1,
-            fillOpacity: 0.15
+            fillOpacity: 0.2
         });
-
-        if (
-            existingLotItems.hasLayer(
-                selectedLot.marker
-            )
-        ) {
-            existingLotItems.removeLayer(
-                selectedLot.marker
-            );
-        }
-showLotViewpoints(
-    selectedLot
-);
-
-setLotViewpointsEditing(
-    selectedLot,
-    true
-);
 
         if (
             selectedLot.polygon.editing &&
@@ -304,6 +267,8 @@ setLotViewpointsEditing(
 
         editLotDetailsPanel.style.display =
             'flex';
+
+        syncEditDescriptionHeight();
     }
 );
 
@@ -390,10 +355,6 @@ if (!response.ok) {
         if (!result.isConfirmed) {
             return;
         }
-
-        removeViewpointMarkers(
-            selectedLot
-        );
 
         viewLotDetailsPanel.style.display =
             'none';
@@ -523,12 +484,7 @@ if (
                                     editLotStatus.value,
 
                                 coordinates:
-                                    coordinates,
-
-                                viewpoints:
-                                    getLotViewpointCoordinates(
-                                        selectedLot
-                                    )
+                                    coordinates
                             });
 
 } catch (error) {
@@ -590,10 +546,6 @@ if (!response.ok) {
                 .editing
                 .disable();
         }
-
-        removeViewpointMarkers(
-            selectedLot
-        );
 
         setEditingExistingLot(
             false
