@@ -466,6 +466,7 @@ public function store(Request $request)
                         $request->input(
                             'return_lot'
                         ),
+                    'tab' => 'schedules',
                 ]
             )
             ->with(
