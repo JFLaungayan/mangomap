@@ -61,13 +61,7 @@ if (activitiesPage) {
             '.activity-date-filter'
         );
 
-    let activeDateFilter = new URLSearchParams(window.location.search).get('date_filter') ?? '';
-
-    quickDateButtons.forEach(button => {
-        const active = button.dataset.dateFilter === activeDateFilter;
-        button.classList.toggle('btn-success', active);
-        button.classList.toggle('btn-outline-success', !active);
-    });
+    let activeDateFilter = '';
 
 const tableLoader =
     document.getElementById(
@@ -104,8 +98,7 @@ const search = initSearch({
 
     getParams: () => ({
         status: activeStatus,
-        date_filter: activeDateFilter,
-        month: document.getElementById('activity-calendar')?.dataset.month,
+        date_filter: activeDateFilter
     }),
 
     onClear: () => {
@@ -132,29 +125,6 @@ const search = initSearch({
 
         activeStatus =
             data.status;
-
-        const calendarContent = document.getElementById('activity-calendar-content');
-        if (calendarContent && data.calendar) {
-            calendarContent.outerHTML = data.calendar;
-
-            const calendarParams = {
-                status: data.status,
-                search: searchInput?.value.trim(),
-                lot: lotFilter?.value,
-                activity_type: typeFilter?.value,
-                date: dateFilter?.value,
-                date_filter: activeDateFilter,
-            };
-
-            document.querySelectorAll('.activity-calendar-nav-button').forEach(link => {
-                const url = new URL(link.href);
-                Object.entries(calendarParams).forEach(([name, value]) => {
-                    if (value) url.searchParams.set(name, value);
-                    else url.searchParams.delete(name);
-                });
-                link.href = url.toString();
-            });
-        }
 
         statusButtons.forEach(
             button => {
@@ -192,8 +162,7 @@ button.classList.toggle(
 
             button.addEventListener(
                 'click',
-                async event => {
-                    event.preventDefault();
+                async () => {
 
                     try {
 

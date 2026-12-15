@@ -176,46 +176,6 @@ const deleteLotButton =
     document.getElementById(
         'schedule-lot-activity'
     );
-const quickActivityCard = document.getElementById('quick-activity-card');
-const quickActivityForm = document.getElementById('quick-activity-form');
-const quickActivityType = document.getElementById('quick-activity-type');
-const quickActivityTitle = document.getElementById('quick-activity-title');
-const quickActivityTitlePreview = document.getElementById('quick-activity-title-preview');
-const quickActivityLotId = document.getElementById('quick-activity-lot-id');
-const quickActivityLotReturn = document.getElementById('quick-activity-lot');
-
-const closeQuickActivity = () => {
-    if (quickActivityCard) quickActivityCard.hidden = true;
-};
-
-scheduleLotActivityButton?.addEventListener('click', () => {
-    if (!selectedLot || !quickActivityCard) return;
-    quickActivityLotId.value = selectedLot.id;
-    quickActivityLotReturn.value = selectedLot.id;
-    quickActivityCard.hidden = false;
-    quickActivityType?.focus();
-});
-
-document.getElementById('close-quick-activity')?.addEventListener('click', closeQuickActivity);
-document.getElementById('cancel-quick-activity')?.addEventListener('click', closeQuickActivity);
-
-quickActivityType?.addEventListener('change', () => {
-    const type = quickActivityType.value;
-    quickActivityTitle.value = type || '';
-    quickActivityTitlePreview.textContent = type ? `Activity title: ${quickActivityTitle.value}` : 'Choose a task to set the activity title';
-});
-
-if (quickActivityType?.value) {
-    quickActivityTitlePreview.textContent = `Activity title: ${quickActivityTitle.value || quickActivityType.value}`;
-}
-
-quickActivityForm?.addEventListener('submit', () => {
-    const submitButton = quickActivityForm.querySelector('[type="submit"]');
-    if (submitButton) {
-        submitButton.disabled = true;
-        submitButton.innerHTML = '<span class="material-icons">hourglass_top</span> Saving...';
-    }
-});
 
 const {openViewpointPanorama} = setupPanorama();
 // =========================
@@ -267,6 +227,25 @@ selectLot = createLotSelector({
     detailsPanel: viewLotDetailsPanel,
 });
 
+// =========================
+// SCHEDULE ACTIVITY
+// =========================
+
+scheduleLotActivityButton
+    ?.addEventListener(
+        'click',
+        () => {
+
+            if (!selectedLot) {
+                return;
+            }
+
+window.location.href =
+    `/activities/create?lot=${selectedLot.id}&from=map`;
+
+        }
+    );
+    
 // =========================
 // LOT SEARCH
 // =========================
@@ -546,7 +525,6 @@ loadExistingLots()
         createLotButton,
         editLotButton: editLotDetailsButton,
         scheduleLotActivityButton,
-        setLotPanelTab,
     }));
 
 // Refresh map data when idle. Avoid rebuilding layers while a lot is selected

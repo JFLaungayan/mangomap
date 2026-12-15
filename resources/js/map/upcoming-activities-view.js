@@ -44,17 +44,10 @@ export const renderUpcomingActivities = (container, lot) => {
         header.append(title, buttons);
         const date = document.createElement('div');
         date.className = 'lot-upcoming-activity-date';
-        const scheduledDate = new Date(`${activity.scheduled_date}T00:00:00`).toLocaleDateString();
-        const time = activity.start_time && activity.end_time
-            ? `, ${activity.start_time.slice(0, 5)}–${activity.end_time.slice(0, 5)}`
-            : '';
-        date.textContent = `${scheduledDate}${time}`;
+        date.textContent = new Date(`${activity.scheduled_date}T00:00:00`).toLocaleDateString();
         const type = document.createElement('div');
         type.className = 'lot-upcoming-activity-type';
-        type.textContent = [
-            activity.activity_type,
-            activity.assignee?.username ? `Assigned to ${activity.assignee.username}` : '',
-        ].filter(Boolean).join(' · ');
+        type.textContent = activity.activity_type ?? '';
         item.append(header, date, type);
         container.append(item);
     });

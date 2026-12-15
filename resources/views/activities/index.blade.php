@@ -6,34 +6,27 @@
 
 <div
     id="activities-page"
-    class="container-fluid py-4 activity-index-page"
+    class="container-fluid py-4"
 >
 
-@include('activities.partials.page-header')
 
 {{-- Activity Controls --}}
-<div class="card activity-index-controls border-0 shadow-sm rounded-4 mb-4">
+<div class="card border-0 shadow-sm rounded-4 mb-4">
 
     <div class="card-body p-3">
 
-        <div class="activity-index-controls-heading mb-3">
-            <span class="activity-index-controls-icon material-icons" aria-hidden="true">manage_search</span>
-            <div>
-                <h2 class="h6 fw-bold mb-1">Find activities</h2>
-                <p class="text-muted small mb-0">Search by activity or lot, or narrow the schedule with filters.</p>
-            </div>
-        </div>
-
-        <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap activity-index-toolbar">
+        <div
+            class="d-flex justify-content-between align-items-center gap-3 flex-wrap"
+        >
 
             {{-- Left: Search + Filters + Create --}}
-            <div class="d-flex align-items-center gap-2 flex-wrap activity-index-search-tools">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
 
                 <input
                     type="search"
                     id="activity-search"
-                    class="form-control activity-search-control"
-                    aria-label="Search activities"
+                    class="form-control"
+                    style="width: 320px;"
                     placeholder="Search activity or lot..."
                     value="{{ $search }}"
                 >
@@ -58,7 +51,8 @@
                     </button>
 
                     <div
-                        class="dropdown-menu dropdown-menu-start p-3 shadow activity-filter-menu"
+                        class="dropdown-menu dropdown-menu-start p-3 shadow"
+                        style="width: 320px;"
                     >
 
                         <div class="mb-3">
@@ -80,7 +74,7 @@
 
                                 @foreach ($lots as $lot)
 
-                                <option value="{{ $lot->id }}" @selected((string) $lotId === (string) $lot->id)>
+                                    <option value="{{ $lot->id }}">
                                         {{ $lot->lot_tag }}
                                     </option>
 
@@ -110,7 +104,7 @@
 
                                 @foreach ($activityTypes as $type)
 
-                                    <option value="{{ $type }}" @selected($activityType === $type)>
+                                    <option value="{{ $type }}">
                                         {{ $type }}
                                     </option>
 
@@ -124,7 +118,6 @@
                         <x-date-picker
                             name="activity-date"
                             label="Specific Date"
-                            :value="$date"
                             wrapper-class="mb-3"
                             label-class="form-label small fw-semibold"
                         />
@@ -191,53 +184,80 @@
                 </div>
 
             </div>
+                        <a
+                            href="{{ route('activities.create') }}"
+                            class="btn btn-success px-3"
+                            id="schedule-activity-button"
+                        >
+                            <span
+                                class="material-icons align-middle me-1"
+                                style="font-size: 18px;"
+                            >
+                                event
+                            </span>
+
+                            Schedule Activity
+                        </a>
+
+            {{-- Right: Status Tabs --}}
+            <div
+                class="d-flex gap-2 ms-auto"
+                id="activity-status-tabs"
+            >
+
+<button
+    type="button"
+    class="btn activity-status-button
+        {{ $status === 'Scheduled'
+            ? 'btn-secondary'
+            : 'btn-outline-secondary' }}"
+    data-status="Scheduled"
+>
+    Scheduled
+</button>
+
+<button
+    type="button"
+    class="btn activity-status-button
+        {{ $status === 'Completed'
+            ? 'btn-secondary'
+            : 'btn-outline-secondary' }}"
+    data-status="Completed"
+>
+    Completed
+</button>
+
+<button
+    type="button"
+    class="btn activity-status-button
+        {{ $status === 'Cancelled'
+            ? 'btn-secondary'
+            : 'btn-outline-secondary' }}"
+    data-status="Cancelled"
+>
+    Cancelled
+</button>
+
+            </div>
+
         </div>
 
     </div>
 
-</div>
-
-<div class="activity-calendar-month-toolbar d-flex justify-content-between align-items-center gap-3 flex-wrap mb-3">
-    <div class="activity-section-heading">
-        <span class="activity-section-heading-icon material-icons" aria-hidden="true">calendar_month</span>
-        <div>
-            <h2 class="h5 fw-bold mb-0">Calendar</h2>
-            <span class="small text-muted">{{ $monthStart->format('F Y') }}</span>
-        </div>
-    </div>
-    <div class="activity-calendar-toolbar d-flex gap-2 flex-wrap">
-        <a href="{{ route('activities.index', array_filter(['month' => $monthStart->copy()->subMonth()->format('Y-m'), 'status' => $status, 'search' => $search, 'lot' => $lotId, 'activity_type' => $activityType, 'date' => $date, 'date_filter' => $dateFilter])) }}" class="btn btn-outline-secondary activity-calendar-nav-button" aria-label="Previous month">
-            <span class="material-icons align-middle" aria-hidden="true">chevron_left</span>
-        </a>
-        <a href="{{ route('activities.index', array_filter(['status' => $status, 'search' => $search, 'lot' => $lotId, 'activity_type' => $activityType, 'date' => $date, 'date_filter' => $dateFilter])) }}" class="btn btn-outline-secondary activity-calendar-nav-button">This Month</a>
-        <a href="{{ route('activities.index', array_filter(['month' => $monthStart->copy()->addMonth()->format('Y-m'), 'status' => $status, 'search' => $search, 'lot' => $lotId, 'activity_type' => $activityType, 'date' => $date, 'date_filter' => $dateFilter])) }}" class="btn btn-outline-secondary activity-calendar-nav-button" aria-label="Next month">
-            <span class="material-icons align-middle" aria-hidden="true">chevron_right</span>
-        </a>
-    </div>
-</div>
-
-<div id="activity-calendar" class="card activity-calendar-card border-0 shadow-sm mb-4" data-month="{{ $monthStart->format('Y-m') }}">
-    <div class="card-body activity-calendar-card-body p-2 p-md-3">
-        @include('activities.partials.calendar-grid')
-    </div>
 </div>
 
 
     {{-- Activity List Card --}}
-    <div class="card activity-index-list-card border-0 shadow-sm rounded-4">
+    <div class="card border-0 shadow-sm rounded-4">
 
         {{-- List Header --}}
-        <div class="card-body activity-index-list-heading border-bottom">
+        <div class="card-body border-bottom">
 
     <div class="d-flex justify-content-between align-items-center">
 
-        <div class="activity-section-heading">
-            <span class="activity-section-heading-icon material-icons" aria-hidden="true">view_list</span>
-            <div>
-                <h2 class="h5 fw-bold mb-0">Activity List</h2>
-                <span class="small text-muted">{{ $activities->total() }} matching activities</span>
-            </div>
-        </div>
+        <h5 class="fw-bold mb-0">
+            Activity List
+        </h5>
 
 <div id="activity-pagination">
     <x-table-pagination
@@ -254,7 +274,7 @@
         {{-- Table --}}
         <div class="table-responsive">
 
-            <table class="table table-hover align-middle mb-0 activity-index-table">
+            <table class="table table-hover align-middle mb-0">
 
                 <thead class="table-light">
 
@@ -274,10 +294,6 @@
 
                         <th>
                             Date
-                        </th>
-
-                        <th>
-                            Assigned To
                         </th>
 
                         <th>
@@ -303,7 +319,7 @@
 >
     <tr>
         <td
-            colspan="8"
+            colspan="7"
             class="text-center py-4"
         >
             <x-loading
