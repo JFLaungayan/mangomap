@@ -49,19 +49,20 @@
     <aside id="sidebar">
 
         <div class="sidebar-header">
-
-            <button id="sidebar-toggle">
-                <span class="material-icons">menu</span>
-            </button>
-
-            <span class="logo-text">
-                MangoMap
-            </span> 
-
-            <button id="sidebar-close">
-                <span class="material-icons">chevron_left</span>
-            </button>
-
+            <a
+                href="{{ route('profile') }}"
+                class="sidebar-profile-link {{ request()->routeIs('profile', 'password.change') ? 'active' : '' }}"
+                aria-label="View profile"
+            >
+                <span class="sidebar-profile-avatar" aria-hidden="true">
+                    {{ strtoupper(substr(auth()->user()->username, 0, 1)) }}
+                </span>
+                <span class="sidebar-profile-info">
+                    <span class="sidebar-profile-name">{{ auth()->user()->username }}</span>
+                    <span class="sidebar-profile-role">{{ auth()->user()->role }}</span>
+                </span>
+                <span class="material-icons sidebar-profile-open" aria-hidden="true">open_in_new</span>
+            </a>
         </div>
 
         <nav class="sidebar-menu">
@@ -89,11 +90,6 @@
             <a href="{{ route('users.index')}}" class="{{ request()->routeIs('users.*') ? 'active' : '' }}">
                 <span class="material-icons">group</span>
                 <span class="menu-text show-expanded">Users</span>
-            </a>
-
-            <a href="{{ route('profile')}}" class="{{ request()->routeIs('profile', 'password.change') ? 'active' : '' }}">
-                <span class="material-icons">person</span>
-                <span class="menu-text show-expanded">Profile</span>
             </a>
 
         </nav>

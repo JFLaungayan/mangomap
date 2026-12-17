@@ -4,216 +4,189 @@
 
 @section('content')
 
-<div class="users-page container-fluid py-4">
+<div class="mm-page">
 
     {{-- Page Header --}}
-    <div class="mb-4">
-        <h2 class="fw-bold mb-1">Profile</h2>
-        <p class="text-muted mb-0">
-            Manage your account and application settings.
+    <div class="mm-page-header">
+        <h1 class="mm-page-title">Profile</h1>
+        <p class="mm-page-subtitle">
+            Manage your account details, security, and appearance preferences.
         </p>
     </div>
 
+    {{-- Profile Hero Card --}}
+    <div class="mm-card mb-4">
+        <div class="mm-card-body d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="mm-avatar">
+                    {{ strtoupper(substr($user->username, 0, 1)) }}
+                </div>
 
-    {{-- Profile Header --}}
-    <div class="card border-0 shadow-sm mb-4">
-        <div class="card-body d-flex align-items-center">
-
-                 <div class="user-avatar rounded-circle bg-success text-white
-                       d-flex align-items-center justify-content-center
-                       flex-shrink-0 me-3">
-
-                {{ strtoupper(substr($user->username, 0, 1)) }}
-
+                <div>
+                    <h2 class="h4 fw-bold mb-1" style="color: var(--mm-text);">
+                        {{ $user->username }}
+                    </h2>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="mm-badge mm-badge-primary">
+                            <span class="material-icons" style="font-size: 14px; width: 14px; min-width: 14px;">verified_user</span>
+                            {{ $user->role }}
+                        </span>
+                        <span class="mm-badge mm-badge-neutral">
+                            {{ $user->status }}
+                        </span>
+                        <span class="small" style="color: var(--mm-text-muted);">
+                            {{ $user->email }}
+                        </span>
+                    </div>
+                </div>
             </div>
-
-            <div>
-                <h4 class="fw-bold mb-1">
-                    {{ $user->username }}
-                </h4>
-
-                <p class="text-muted mb-0">
-                    {{ $user->role }} · {{ $user->email }}
-                </p>
-            </div>
-
         </div>
     </div>
 
+    {{-- Main Content Grid --}}
+    <div class="row g-4">
 
-    {{-- Account Information --}}
-<div class="card border-0 shadow-sm mb-4">
-
-    <div class="card-body">
-
-        <h5 class="fw-bold mb-1">
-            Account Information
-        </h5>
-
-        <p class="text-muted mb-4">
-            Update your personal account information.
-        </p>
-
-        <form action="{{ route('profile.update') }}" method="POST">
-
-            @csrf
-            @method('PUT')
-
-            <div class="row">
-
-                <div class="col-md-6 mb-3">
-
-                    <label class="form-label fw-semibold">
-                        Username
-                    </label>
-
-                    <input
-                        type="text"
-                        name="username"
-                        class="form-control"
-                        value="{{ old('username', $user->username) }}"
-                    >
-
-                </div>
-
-                <div class="col-md-6 mb-3">
-
-                    <label class="form-label fw-semibold">
-                        Email
-                    </label>
-
-                    <input
-                        type="email"
-                        name="email"
-                        class="form-control"
-                        value="{{ old('email', $user->email) }}"
-                    >
-
-                </div>
-
-            </div>
-
-            <div class="row">
-
-                <div class="col-md-6 mb-3">
-
-                    <label class="form-label fw-semibold">
-                        Role
-                    </label>
-
-                    <input
-                        type="text"
-                        class="form-control"
-                        value="{{ $user->role }}"
-                        disabled
-                    >
-
-                </div>
-
-                <div class="col-md-6 mb-3">
-
-                    <label class="form-label fw-semibold">
-                        Status
-                    </label>
-
-                    <input
-                        type="text"
-                        class="form-control"
-                        value="{{ $user->status }}"
-                        disabled
-                    >
-
-                </div>
-
-            </div>
-
-            <button type="submit" class="btn btn-sm btn-success text-white">
-                Save Changes
-            </button>
-
-        </form>
-
-    </div>
-
-</div>
-
-
-    {{-- Security --}}
-    <div class="card border-0 shadow-sm mb-4">
-
-        <div class="card-body">
-
-            <h5 class="fw-bold mb-1">
-                Security
-            </h5>
-
-            <p class="text-muted mb-4">
-                Manage your account security.
-            </p>
-
-            <div class="d-flex justify-content-between align-items-center">
-
-                <div>
-                    <div class="fw-semibold">
-                        Password
+        {{-- Account Information --}}
+        <div class="col-lg-7">
+            <div class="mm-card h-100">
+                <div class="mm-card-body">
+                    <div class="mm-card-header">
+                        <div class="mm-icon-badge">
+                            <span class="material-icons">person</span>
+                        </div>
+                        <div>
+                            <h3 class="mm-card-title">Account Information</h3>
+                            <p class="mm-card-subtitle">Update your personal account details.</p>
+                        </div>
                     </div>
 
-                    <div class="text-muted small">
-                        Change your account password.
-                    </div>
+                    <form action="{{ route('profile.update') }}" method="POST">
+                        @csrf
+                        @method('PUT')
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="username" class="mm-label">Username</label>
+                                <input
+                                    id="username"
+                                    type="text"
+                                    name="username"
+                                    class="form-control mm-input @error('username') is-invalid @enderror"
+                                    value="{{ old('username', $user->username) }}"
+                                >
+                                @error('username')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="email" class="mm-label">Email</label>
+                                <input
+                                    id="email"
+                                    type="email"
+                                    name="email"
+                                    class="form-control mm-input @error('email') is-invalid @enderror"
+                                    value="{{ old('email', $user->email) }}"
+                                >
+                                @error('email')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="role" class="mm-label">Role</label>
+                                <input
+                                    id="role"
+                                    type="text"
+                                    class="form-control mm-input"
+                                    value="{{ $user->role }}"
+                                    disabled
+                                >
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="status" class="mm-label">Status</label>
+                                <input
+                                    id="status"
+                                    type="text"
+                                    class="form-control mm-input"
+                                    value="{{ $user->status }}"
+                                    disabled
+                                >
+                            </div>
+                        </div>
+
+                        <div class="mt-4 d-flex justify-content-end">
+                            <button type="submit" class="mm-btn-primary">
+                                <span class="material-icons">save</span>
+                                Save Changes
+                            </button>
+                        </div>
+                    </form>
                 </div>
-
-                <a
-                    href="{{ route('password.change') }}"
-                    class="btn btn-sm btn-success text-white"
-                >
-                    <span class="user-action-icon material-icons align-middle">
-                        lock
-                    </span>
-                    Change Password
-                </a>
-
             </div>
-
         </div>
 
-    </div>
+        {{-- Security & Appearance --}}
+        <div class="col-lg-5 d-flex flex-column gap-4">
 
-
-    {{-- Appearance --}}
-    <div class="card border-0 shadow-sm mb-4">
-
-        <div class="card-body">
-
-            <h5 class="fw-bold mb-1">
-                Appearance
-            </h5>
-
-            <p class="text-muted mb-4">
-                Customize how MangoMap looks.
-            </p>
-
-            <div class="d-flex justify-content-between align-items-center">
-
-                <div>
-                    <div class="fw-semibold">
-                        Dark Mode
+            {{-- Security --}}
+            <div class="mm-card">
+                <div class="mm-card-body">
+                    <div class="mm-card-header">
+                        <div class="mm-icon-badge">
+                            <span class="material-icons">shield</span>
+                        </div>
+                        <div>
+                            <h3 class="mm-card-title">Security</h3>
+                            <p class="mm-card-subtitle">Manage your account security.</p>
+                        </div>
                     </div>
 
-                    <div class="text-muted small">
-                        Use a darker color scheme throughout MangoMap.
+                    <div class="mm-setting-row">
+                        <div>
+                            <div class="mm-setting-title">Password</div>
+                            <div class="mm-setting-desc">Change your account password.</div>
+                        </div>
+
+                        <a href="{{ route('password.change') }}" class="mm-btn-outline flex-shrink-0">
+                            <span class="material-icons">lock</span>
+                            Change
+                        </a>
                     </div>
                 </div>
+            </div>
 
-                <div class="form-check form-switch">
+            {{-- Appearance --}}
+            <div class="mm-card">
+                <div class="mm-card-body">
+                    <div class="mm-card-header">
+                        <div class="mm-icon-badge">
+                            <span class="material-icons">palette</span>
+                        </div>
+                        <div>
+                            <h3 class="mm-card-title">Appearance</h3>
+                            <p class="mm-card-subtitle">Customize how MangoMap looks.</p>
+                        </div>
+                    </div>
 
-                    <input class="form-check-input"
-                           type="checkbox"
-                           role="switch"
-                           id="darkModeToggle">
+                    <div class="mm-setting-row">
+                        <div>
+                            <div class="mm-setting-title">Dark Mode</div>
+                            <div class="mm-setting-desc">Use a darker color scheme throughout MangoMap.</div>
+                        </div>
 
+                        <div class="form-check form-switch mm-switch m-0">
+                            <input
+                                class="form-check-input"
+                                type="checkbox"
+                                role="switch"
+                                id="darkModeToggle"
+                                aria-label="Toggle Dark Mode"
+                            >
+                        </div>
+                    </div>
                 </div>
-
             </div>
 
         </div>

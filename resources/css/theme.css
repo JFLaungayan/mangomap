@@ -1,0 +1,327 @@
+/* ==========================================================================
+   MangoMap Unified Theme System
+   Shared design tokens & reusable modern UI primitives (Light + Dark Mode)
+   ========================================================================== */
+
+:root {
+    /* Brand Palette */
+    --mm-primary: #176b2c;
+    --mm-primary-hover: #125522;
+    --mm-primary-light: #2e7d32;
+    --mm-primary-soft: rgba(23, 107, 44, 0.1);
+    --mm-primary-ring: rgba(23, 107, 44, 0.18);
+    --mm-sidebar-bg: #0e5c17;
+
+    /* Surfaces */
+    --mm-bg: #f5f7fa;
+    --mm-surface: #ffffff;
+    --mm-surface-subtle: #f8fafc;
+    --mm-surface-hover: #f1f5f9;
+
+    /* Borders & Shadows */
+    --mm-border: #e5e7eb;
+    --mm-border-subtle: #f0f2f5;
+    --mm-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.05);
+    --mm-shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+
+    /* Text */
+    --mm-text: #111827;
+    --mm-text-muted: #6b7280;
+    --mm-text-subtle: #9ca3af;
+
+    /* Radii */
+    --mm-radius-sm: 8px;
+    --mm-radius-md: 12px;
+    --mm-radius-lg: 16px;
+    --mm-radius-xl: 20px;
+
+    /* Transitions */
+    --mm-transition: 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html.dark-mode {
+    --mm-primary: #2e8b47;
+    --mm-primary-hover: #25733a;
+    --mm-primary-light: #3ca358;
+    --mm-primary-soft: rgba(46, 139, 71, 0.18);
+    --mm-primary-ring: rgba(46, 139, 71, 0.28);
+
+    --mm-bg: #181a1b;
+    --mm-surface: #222526;
+    --mm-surface-subtle: #2a2e30;
+    --mm-surface-hover: #323639;
+
+    --mm-border: #34383b;
+    --mm-border-subtle: #2c3033;
+    --mm-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
+    --mm-shadow-md: 0 6px 18px rgba(0, 0, 0, 0.35);
+
+    --mm-text: #f3f4f6;
+    --mm-text-muted: #9ca3af;
+    --mm-text-subtle: #6b7280;
+}
+
+/* ==========================================================================
+   Reusable Layout & Surface Primitives
+   ========================================================================== */
+
+.mm-page {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 3rem;
+}
+
+.mm-page-header {
+    margin-bottom: 1.75rem;
+}
+
+.mm-page-title {
+    font-size: 1.65rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--mm-text);
+    margin: 0 0 0.25rem;
+}
+
+.mm-page-subtitle {
+    font-size: 0.925rem;
+    color: var(--mm-text-muted);
+    margin: 0;
+}
+
+.mm-card {
+    background: var(--mm-surface);
+    border: 1px solid var(--mm-border);
+    border-radius: var(--mm-radius-lg);
+    box-shadow: var(--mm-shadow-sm);
+    transition: box-shadow var(--mm-transition), border-color var(--mm-transition);
+    overflow: hidden;
+}
+
+.mm-card-body {
+    padding: 1.5rem;
+}
+
+.mm-card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.875rem;
+    margin-bottom: 1.25rem;
+}
+
+.mm-card-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--mm-text);
+    margin: 0 0 0.15rem;
+}
+
+.mm-card-subtitle {
+    font-size: 0.85rem;
+    color: var(--mm-text-muted);
+    margin: 0;
+}
+
+.mm-icon-badge {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    border-radius: var(--mm-radius-md);
+    background: var(--mm-primary-soft);
+    color: var(--mm-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mm-icon-badge .material-icons {
+    font-size: 20px;
+    width: 20px;
+    min-width: 20px;
+}
+
+/* ==========================================================================
+   Avatar & Badges
+   ========================================================================== */
+
+.mm-avatar {
+    width: 72px;
+    height: 72px;
+    min-width: 72px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--mm-primary) 0%, var(--mm-primary-light) 100%);
+    color: #ffffff;
+    font-size: 1.75rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px var(--mm-primary-ring);
+    letter-spacing: 0.02em;
+}
+
+.mm-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-transform: capitalize;
+}
+
+.mm-badge-primary {
+    background: var(--mm-primary-soft);
+    color: var(--mm-primary);
+}
+
+.mm-badge-neutral {
+    background: var(--mm-surface-subtle);
+    color: var(--mm-text-muted);
+    border: 1px solid var(--mm-border);
+}
+
+/* ==========================================================================
+   Form Controls & Buttons
+   ========================================================================== */
+
+.mm-label {
+    display: block;
+    font-size: 0.825rem;
+    font-weight: 600;
+    color: var(--mm-text);
+    margin-bottom: 0.4rem;
+}
+
+.mm-input {
+    border-radius: var(--mm-radius-sm);
+    border: 1px solid var(--mm-border);
+    background: var(--mm-surface);
+    color: var(--mm-text);
+    padding: 0.6rem 0.85rem;
+    font-size: 0.925rem;
+    transition: border-color var(--mm-transition), box-shadow var(--mm-transition);
+}
+
+.mm-input:focus {
+    border-color: var(--mm-primary);
+    box-shadow: 0 0 0 3px var(--mm-primary-ring);
+    outline: none;
+}
+
+.mm-input:disabled,
+.mm-input[readonly] {
+    background: var(--mm-surface-subtle);
+    color: var(--mm-text-muted);
+    cursor: not-allowed;
+}
+
+.mm-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    background: var(--mm-primary);
+    color: #ffffff;
+    border: 1px solid transparent;
+    border-radius: var(--mm-radius-sm);
+    padding: 0.55rem 1.15rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background var(--mm-transition), transform var(--mm-transition), box-shadow var(--mm-transition);
+}
+
+.mm-btn-primary:hover,
+.mm-btn-primary:focus {
+    background: var(--mm-primary-hover);
+    color: #ffffff;
+    box-shadow: 0 4px 10px var(--mm-primary-ring);
+}
+
+.mm-btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    background: var(--mm-surface);
+    color: var(--mm-primary);
+    border: 1.5px solid var(--mm-primary);
+    border-radius: var(--mm-radius-sm);
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    transition: background var(--mm-transition), border-color var(--mm-transition), color var(--mm-transition), box-shadow var(--mm-transition);
+}
+
+.mm-btn-outline:hover,
+.mm-btn-outline:focus {
+    background: var(--mm-primary);
+    border-color: var(--mm-primary);
+    color: #ffffff;
+    box-shadow: 0 4px 10px var(--mm-primary-ring);
+}
+
+.mm-btn-primary .material-icons,
+.mm-btn-outline .material-icons {
+    font-size: 18px;
+    width: 18px;
+    min-width: 18px;
+}
+
+/* ==========================================================================
+   Setting Rows & Switches
+   ========================================================================== */
+
+.mm-setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 1rem;
+    border-radius: var(--mm-radius-md);
+    background: var(--mm-surface-subtle);
+    border: 1px solid var(--mm-border-subtle);
+}
+
+.mm-setting-title {
+    font-size: 0.925rem;
+    font-weight: 600;
+    color: var(--mm-text);
+}
+
+.mm-setting-desc {
+    font-size: 0.825rem;
+    color: var(--mm-text-muted);
+}
+
+.mm-switch .form-check-input {
+    width: 2.75rem;
+    height: 1.45rem;
+    cursor: pointer;
+    background-color: #cbd5e1;
+    border: 1px solid #94a3b8;
+    --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23ffffff'/%3e%3c/svg%3e");
+    transition: background-color var(--mm-transition), border-color var(--mm-transition), background-position var(--mm-transition), box-shadow var(--mm-transition);
+}
+
+html.dark-mode .mm-switch .form-check-input {
+    background-color: #4b5563;
+    border-color: #6b7280;
+}
+
+.mm-switch .form-check-input:checked {
+    background-color: var(--mm-primary);
+    border-color: var(--mm-primary);
+}
+
+.mm-switch .form-check-input:focus {
+    box-shadow: 0 0 0 3px var(--mm-primary-ring);
+    border-color: var(--mm-primary);
+}

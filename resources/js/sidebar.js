@@ -1,15 +1,21 @@
 const sidebar = document.getElementById('sidebar');
-const toggleButton = document.getElementById('sidebar-toggle');
-const closeButton = document.getElementById('sidebar-close');
 
-toggleButton.addEventListener('click', function () {
-
-    sidebar.classList.toggle('expanded');
-
+sidebar.addEventListener('pointerenter', function () {
+    sidebar.classList.add('expanded');
 });
 
-closeButton.addEventListener('click', function () {
+sidebar.addEventListener('pointerleave', function () {
+    if (!sidebar.contains(document.activeElement)) {
+        sidebar.classList.remove('expanded');
+    }
+});
 
-    sidebar.classList.remove('expanded');
+sidebar.addEventListener('focusin', function () {
+    sidebar.classList.add('expanded');
+});
 
+sidebar.addEventListener('focusout', function (event) {
+    if (!sidebar.contains(event.relatedTarget) && !sidebar.matches(':hover')) {
+        sidebar.classList.remove('expanded');
+    }
 });
